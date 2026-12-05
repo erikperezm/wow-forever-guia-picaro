@@ -1,0 +1,9 @@
+# PDF de origen (no se publica)
+*.pdf
+
+# Configuración local de Claude Code
+.claude/
+
+# Sistema
+Thumbs.db
+.DS_Store

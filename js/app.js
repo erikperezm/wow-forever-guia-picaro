@@ -1,0 +1,329 @@
+/* =========================================================================
+   App: guía interactiva Pícaro no-muerto PvP · WoW Forever
+   ========================================================================= */
+(() => {
+  // Iconos y mapas de Wowhead copiados en assets/ (funciona sin conexión y dentro del artifact).
+  const ICON = (name) => `assets/icons/${name}.jpg`;
+  const MAP = (area) => `assets/maps/${area}.jpg`;
+  const TYPE_LABEL = { spell: "Habilidad", talent: "Talento", item: "Objeto", npc: "PNJ", quest: "Misión", zone: "Lugar" };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("wfr:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); } catch {} },
+  };
+
+  const state = {
+    done: store.get("done", {}),
+    level: store.get("level", 1),
+    current: store.get("current", "c01"),
+    view: "guide",
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function whUrl(en) {
+    if (!en.id) return `https://www.wowhead.com/classic/es/search?q=${encodeURIComponent(en.en)}`;
+    const kind = { spell: "spell", talent: "spell", item: "item", npc: "npc", quest: "quest" }[en.t];
+    const base = en.env === "retail" ? "https://www.wowhead.com/es" : en.env === "tbc" ? "https://www.wowhead.com/tbc/es" : "https://www.wowhead.com/classic/es";
+    return `${base}/${kind}=${en.id}`;
+  }
+
+  /* ---------- Fichas (chips) ---------- */
+  function chip(key) {
+    const en = E[key];
+    if (!en) return `<span class="chip chip-missing">${esc(key)}</span>`;
+    const img = en.i ? `<img src="${ICON(en.i, "small")}" alt="" loading="lazy" onerror="this.remove()">` : "";
+    const pin = en.t === "npc" ? '<span class="chip-pin" aria-hidden="true">📍</span>' : "";
+    const warn = en.u ? '<sup class="chip-u" title="Nombre sin traducción oficial confirmada">*</sup>' : "";
+    return `<button type="button" class="chip chip-${en.t}" data-k="${key}" title="${esc(en.en)}"><span class="chip-e">${en.e || ""}</span>${img}<span class="chip-t">${esc(en.es)}</span>${warn}${pin}</button>`;
+  }
+  const rich = (txt) => String(txt).replace(/\{([a-z0-9_]+)\}/g, (_, k) => chip(k));
+
+  /* ---------- Render de bloques ---------- */
+  const R = {};
+  R.h = (b) => `<h3 class="bh">${rich(b.text)}</h3>`;
+  R.p = (b) => `<p class="bp">${rich(b.text)}</p>`;
+  R.tip = (b) => `<aside class="tip"><strong>💡 ${esc(b.title)}</strong><p>${rich(b.text)}</p></aside>`;
+  R.callout = (b) => `<blockquote class="callout">📣 ${rich(b.text)}</blockquote>`;
+  R.tasks = (b, ch, bi) => `<ul class="tasks">${b.items.map((t, i) => {
+    const id = `${ch.id}-${bi}-${i}`; const on = !!state.done[id];
+    return `<li class="${on ? "is-done" : ""}"><label><input type="checkbox" data-task="${id}" ${on ? "checked" : ""}><span class="tick" aria-hidden="true"></span><span class="tt">${rich(t)}</span></label></li>`;
+  }).join("")}</ul>`;
+  R.table = (b) => `<div class="tbl-wrap"><table class="tbl"><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${rich(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  R.macro = (b) => `<div class="macro"><div class="macro-head"><span>🧾 Macro</span><button type="button" class="copy" data-copy="${esc(b.code)}">Copiar</button></div><pre>${esc(b.code)}</pre><p>${rich(b.text)}</p></div>`;
+
+  R.abilities = (b) => `<div class="lvl-grid">${b.rows.map(([lv, keys, note]) => {
+    const [a, z] = lv.split("–").map(Number); const hit = state.level >= a && state.level <= (z || a);
+    return `<div class="lvl-row ${hit ? "is-now" : ""} ${state.level > (z || a) ? "is-past" : ""}"><div class="lvl-badge">Nv ${lv}</div><div class="lvl-body"><div class="chips">${keys.map(chip).join("")}</div><p>${rich(note)}</p></div></div>`;
+  }).join("")}</div>`;
+
+  R.route = (b) => `<ol class="route">${b.rows.map(([lv, zone, txt]) => {
+    const [a, z] = lv.split("–").map(Number); const hit = state.level >= a && state.level < z + 1;
+    return `<li class="${hit ? "is-now" : ""}"><div class="route-lv">${lv}</div><div><div class="route-z">${rich(zone)}</div><p>${rich(txt)}</p></div></li>`;
+  }).join("")}</ol>`;
+
+  R.steps = (b) => `<ol class="steps">${b.items.map(([k, t]) => `<li><span class="step-k">${esc(k)}</span><span>${rich(t)}</span></li>`).join("")}</ol>`;
+  R.checkpoints = (b) => `<div class="cps">${b.items.map(([k, t]) => `<div class="cp"><div class="cp-k">${esc(k)}</div><div class="cp-t">${rich(t)}</div></div>`).join("")}</div>`;
+
+  R.gear = (b) => `<div class="gear">${b.rows.map(([k, keys, t]) => `<div class="gear-row"><div class="gear-k">${esc(k)}</div><div class="gear-b">${keys.length ? `<div class="chips">${keys.map(chip).join("")}</div>` : ""}<p>${rich(t)}</p></div></div>`).join("")}</div>`;
+
+  R.inventory = (b) => `<div class="inv">${b.keys.map((k) => { const en = E[k];
+    return `<button type="button" class="inv-slot" data-k="${k}" title="${esc(en.es)} (${esc(en.en)})">${en.i ? `<img src="${ICON(en.i, "large")}" alt="" loading="lazy">` : ""}<span class="inv-e">${en.e}</span><span class="inv-n">${esc(en.es)}</span></button>`; }).join("")}</div>`;
+
+  R.npcs = (b) => `<div class="npcs"><div class="npcs-title">📍 PNJ de este paso — pulsa para ver el mapa</div><div class="npc-cards">${b.keys.map((k) => {
+    const n = E[k]; const z = ZONES[n.loc.z];
+    return `<button type="button" class="npc-card" data-k="${k}"><span class="npc-mini" style="background-image:url('${MAP(z[2])}')"><i style="left:${n.loc.x}%;top:${n.loc.y}%"></i></span><span class="npc-info"><b>${n.e} ${esc(n.es)}</b><small>${esc(n.role || "")}</small><small class="npc-coord">${esc(z[0])} · ${n.loc.x}, ${n.loc.y}</small></span></button>`;
+  }).join("")}</div></div>`;
+
+  R.bgmap = (b) => { const z = ZONES[b.z];
+    return `<figure class="bgmap"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}" loading="lazy" onerror="this.closest('figure').classList.add('noimg')"><figcaption>🗺️ ${esc(z[0])} <span>(${esc(z[1])})</span></figcaption></figure>`; };
+
+  R.schema = () => `<figure class="schema"><svg viewBox="0 0 600 220" role="img" aria-label="Esquema lógico de Islas Lanza Negra">
+    <g class="sc-lines"><line x1="130" y1="50" x2="300" y2="110"/><line x1="130" y1="170" x2="300" y2="110"/><line x1="470" y1="50" x2="300" y2="110"/><line x1="470" y1="170" x2="300" y2="110"/><line x1="130" y1="50" x2="130" y2="170"/><line x1="470" y1="50" x2="470" y2="170"/></g>
+    ${[["A", 130, 50], ["B", 130, 170], ["C", 470, 50], ["D", 470, 170]].map(([l, x, y]) => `<g class="sc-node"><rect x="${x - 70}" y="${y - 20}" width="140" height="40" rx="8"/><text x="${x}" y="${y + 5}">🏯 Base ${l}</text></g>`).join("")}
+    <g class="sc-node sc-flag"><rect x="230" y="90" width="140" height="40" rx="8"/><text x="300" y="115">🚩 Bandera</text></g>
+  </svg><figcaption>Esquema lógico · no a escala · usa los nombres del minimapa de tu cliente</figcaption></figure>`;
+
+  R.keybinds = () => {
+    const keys = [["Q", "ss", "Generador"], ["E", "bs", "Generador"], ["R", "kick", ""], ["F", "kidney", ""], ["T", "blind", ""], ["⇧Q", "vanish", ""], ["⇧E", "sprint", ""], ["🖱️4", "wotf", "Racial"], ["🖱️5", "greaterins", "Insignia"]];
+    return `<div class="keys">${keys.map(([k, e]) => `<button type="button" class="key" data-k="${e}"><kbd>${k}</kbd><img src="${ICON(E[e].i)}" alt="" loading="lazy"><span>${esc(E[e].es)}</span></button>`).join("")}</div><p class="bp">Patada, Golpe a los riñones, Ceguera, Esfumar, racial e insignia en teclas distintas accesibles sin soltar el movimiento.</p>`;
+  };
+
+  R.decision = (b) => `<div class="decision">${b.items.map(([e, title, keys, txt], i) => `<details class="dec" ${i === 0 ? "open" : ""}><summary><span class="dec-e">${e}</span><span class="dec-t">${esc(title)}</span><span class="dec-seq">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i, "small")}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join('<span class="arr">›</span>')}</span></summary><p>${rich(txt)}</p></details>`).join("")}</div>`;
+
+  R.duel = (b) => `<div class="duel"><div class="duel-tabs" role="tablist">${b.classes.map((c, i) => `<button type="button" role="tab" class="duel-tab ${i === 0 ? "on" : ""}" data-duel="${i}" style="--cc:${c.color}">${c.e} ${esc(c.cls)}</button>`).join("")}</div>${b.classes.map((c, i) => `<div class="duel-card ${i === 0 ? "on" : ""}" data-duel-card="${i}" style="--cc:${c.color}"><div class="duel-specs">${esc(c.specs)}</div><div class="duel-threat"><b>⚠️ Amenazas:</b> ${rich(c.threats)}</div><ul>${c.tips.map((t) => `<li>${rich(t)}</li>`).join("")}</ul><div class="duel-win">🏆 <b>Victoria:</b> ${rich(c.win)}</div></div>`).join("")}</div>`;
+
+  R.slots = (b) => `<div class="slots">${b.rows.map(([e, en, es, prio, stats, cost]) => `<div class="slot prio-${prio.split("/")[0].toLowerCase()}"><div class="slot-e">${e}</div><div class="slot-b"><b>${esc(es)}</b> <small>Premier Shadowhide ${esc(en)}</small><p>${rich(stats)}</p><div class="slot-meta"><span class="prio">Prioridad ${esc(prio)}</span><span>🎟️ ${esc(cost)}</span></div></div></div>`).join("")}</div>`;
+
+  /* Talentos de leveo con deslizador */
+  R["talents-leveling"] = () => `<div class="tl" id="tl"><div class="tl-ctl"><label for="tl-range">Simular nivel <b id="tl-lv"></b></label><input type="range" id="tl-range" min="10" max="60" value="${Math.max(10, state.level)}"><div class="tl-sum" id="tl-sum"></div></div><ol class="tl-list" id="tl-list"></ol></div>`;
+  function updateTalentSim(lv) {
+    const list = $("#tl-list"); if (!list) return;
+    $("#tl-lv").textContent = lv;
+    let pts = { A: 0, C: 0 };
+    list.innerHTML = LEVEL_TALENTS.map(([a, z, k, r, max, tree]) => {
+      const n = z - a + 1; const got = Math.max(0, Math.min(n, lv - a + 1));
+      pts[tree] += got;
+      const cls = got === n ? "done" : got > 0 ? "now" : "todo";
+      const startRank = r - n;
+      return `<li class="tl-${cls}"><span class="tl-lv">${a === z ? a : a + "–" + z}</span>${chip(k)}<span class="tl-rank">${startRank + got}/${max}</span><span class="tl-tree tree-${tree}">${tree === "A" ? "Asesinato" : "Combate"}</span></li>`;
+    }).join("");
+    $("#tl-sum").innerHTML = `<span class="tree-A">Asesinato ${pts.A}</span> / <span class="tree-C">Combate ${pts.C}</span> / <span class="tree-S">Sutileza 0</span> · ${pts.A + pts.C} de 51 puntos`;
+  }
+
+  R["talents-pvp"] = () => `<div class="pvp-build">${Object.entries(PVP_BUILD).map(([t, tree]) => `<section class="tree tree-${t}"><header><b>${tree.name}</b><span>${tree.pts}</span></header><ul>${tree.list.map(([k, r, max]) => `<li>${chip(k)}<span class="pips">${Array.from({ length: max }, (_, i) => `<i class="${i < r ? "on" : ""}"></i>`).join("")}</span><span class="rk">${r}/${max}</span></li>`).join("")}</ul></section>`).join("")}</div><p class="legend">* Talento nuevo de Forever: el nombre en español no está confirmado en el cliente.</p>`;
+
+  /* ---------- Capítulos ---------- */
+  function chapterTasks(ch) { const ids = []; ch.blocks.forEach((b, bi) => { if (b.type === "tasks") b.items.forEach((_, i) => ids.push(`${ch.id}-${bi}-${i}`)); }); return ids; }
+  function chapterPct(ch) { const ids = chapterTasks(ch); if (!ids.length) return null; return Math.round(100 * ids.filter((i) => state.done[i]).length / ids.length); }
+
+  function renderNav() {
+    const parts = { 1: "Parte I · Base común", 2: "Parte II · Especialización PvP" };
+    let html = "";
+    [1, 2].forEach((p) => {
+      html += `<div class="nav-part">${parts[p]}</div>`;
+      CHAPTERS.filter((c) => c.part === p).forEach((c) => {
+        const pct = chapterPct(c); const now = state.level >= c.lvl[0] && state.level <= c.lvl[1] && c.lvl[1] - c.lvl[0] < 59;
+        html += `<a href="#${c.id}" class="nav-item ${c.id === state.current && state.view === "guide" ? "on" : ""} ${pct === 100 ? "complete" : ""}" data-ch="${c.id}"><span class="nav-e">${c.emoji}</span><span class="nav-t"><small>${c.num}</small> ${esc(c.title)}</span>${now ? '<span class="nav-now" title="Recomendado para tu nivel">●</span>' : ""}${pct !== null ? `<span class="nav-pct" style="--p:${pct}">${pct === 100 ? "✓" : pct + "%"}</span>` : ""}</a>`;
+      });
+    });
+    $("#nav").innerHTML = html;
+    const all = CHAPTERS.flatMap(chapterTasks); const d = all.filter((i) => state.done[i]).length;
+    $("#global-bar").style.width = (100 * d / all.length) + "%";
+    $("#global-txt").textContent = `${d}/${all.length} tareas`;
+  }
+
+  function renderChapter(id) {
+    const idx = CHAPTERS.findIndex((c) => c.id === id); const ch = CHAPTERS[Math.max(0, idx)];
+    state.current = ch.id; state.view = "guide"; store.set("current", ch.id);
+    const prev = CHAPTERS[idx - 1], next = CHAPTERS[idx + 1];
+    const pct = chapterPct(ch);
+    $("#main").innerHTML = `<article class="chapter">
+      <header class="ch-head"><div class="ch-kicker">${ch.part === 1 ? "Fundamentos" : "PvP"} · Capítulo ${ch.num} · Nivel ${ch.lvl[0] === ch.lvl[1] ? ch.lvl[0] : ch.lvl[0] + "–" + ch.lvl[1]}</div>
+      <h2><span class="ch-e">${ch.emoji}</span>${rich(ch.title)}</h2><p class="ch-sub">${esc(ch.sub)}</p>
+      ${pct !== null ? `<div class="ch-prog"><div style="width:${pct}%"></div></div>` : ""}</header>
+      ${ch.blocks.map((b, bi) => (R[b.type] ? R[b.type](b, ch, bi) : "")).join("")}
+      <nav class="pager">${prev ? `<a href="#${prev.id}" class="pg prev">← ${prev.emoji} ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="#${next.id}" class="pg next">${next.emoji} ${esc(next.title)} →</a>` : "<span></span>"}</nav>
+    </article>`;
+    if ($("#tl-range")) updateTalentSim(+$("#tl-range").value);
+    renderNav();
+    $("#main").scrollTop = 0; window.scrollTo({ top: 0 });
+    document.body.classList.remove("nav-open");
+    refreshWowhead();
+  }
+
+  /* ---------- Glosario ---------- */
+  function renderGlossary(filter = "") {
+    state.view = "glossary";
+    const f = filter.trim().toLowerCase();
+    const order = ["spell", "talent", "item", "npc", "quest", "zone"];
+    const groups = {};
+    Object.entries(E).forEach(([k, en]) => {
+      if (f && !(en.es.toLowerCase().includes(f) || en.en.toLowerCase().includes(f))) return;
+      (groups[en.t] = groups[en.t] || []).push([k, en]);
+    });
+    const total = Object.values(groups).reduce((a, g) => a + g.length, 0);
+    $("#main").innerHTML = `<article class="chapter glossary"><header class="ch-head"><div class="ch-kicker">Glosario</div><h2><span class="ch-e">📚</span>Inglés → Español</h2><p class="ch-sub">Nombres oficiales del cliente en español (Wowhead Classic es). Pulsa cualquier ficha para ver detalles y mapa.</p>
+      <input type="search" id="gl-q" class="gl-q" placeholder="Busca en inglés o español… (p. ej. Vanish, Ceguera, Fizzule)" value="${esc(filter)}"><p class="gl-count">${total} resultados</p></header>
+      ${order.filter((t) => groups[t]).map((t) => `<section class="gl-sec"><h3 class="bh">${TYPE_LABEL[t]}s</h3><div class="tbl-wrap"><table class="tbl gl"><thead><tr><th>Inglés</th><th>Español</th></tr></thead><tbody>${groups[t].sort((a, b) => a[1].en.localeCompare(b[1].en)).map(([k, en]) => `<tr><td>${esc(en.en)}</td><td>${chip(k)}</td></tr>`).join("")}</tbody></table></div></section>`).join("")}
+    </article>`;
+    renderNav();
+    const q = $("#gl-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+    q.addEventListener("input", debounce(() => renderGlossary(q.value), 180));
+    refreshWowhead();
+  }
+
+  /* ---------- Mapa de PNJ ---------- */
+  function renderMapView() {
+    state.view = "map";
+    const byZone = {};
+    Object.entries(E).filter(([, e]) => e.t === "npc").forEach(([k, n]) => { (byZone[n.loc.z] = byZone[n.loc.z] || []).push(k); });
+    const zones = Object.keys(byZone);
+    const cur = store.get("mapzone", zones[0]);
+    const z = ZONES[byZone[cur] ? cur : zones[0]]; const zk = byZone[cur] ? cur : zones[0];
+    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Atlas</div><h2><span class="ch-e">🧭</span>Mapa de PNJ de la guía</h2><p class="ch-sub">Coordenadas de Wowhead. Pasa el ratón por un pin; pulsa para ver la ficha. Copia el comando <code>/way</code> para TomTom.</p></header>
+      <div class="zone-tabs">${zones.map((k) => `<button type="button" class="zt ${k === zk ? "on" : ""}" data-zone="${k}">${esc(ZONES[k][0])} <small>${byZone[k].length}</small></button>`).join("")}</div>
+      <div class="atlas"><div class="atlas-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${byZone[zk].map((k) => { const n = E[k]; return `<button type="button" class="pin" data-k="${k}" style="left:${n.loc.x}%;top:${n.loc.y}%"><span>${n.e}</span><em>${esc(n.es)}</em></button>`; }).join("")}</div>
+      <ul class="atlas-list">${byZone[zk].map((k) => { const n = E[k]; return `<li><button type="button" class="al" data-k="${k}"><b>${n.e} ${esc(n.es)}</b><small>${esc(n.role || "")}</small></button><code class="way" data-copy="/way ${n.loc.x} ${n.loc.y} ${n.es}" title="Copiar">${n.loc.x}, ${n.loc.y}</code></li>`; }).join("")}</ul></div></article>`;
+    renderNav();
+  }
+
+  /* ---------- Panel de detalle ---------- */
+  function openEntity(k) {
+    const en = E[k]; if (!en) return;
+    const zoneKey = en.t === "npc" ? en.loc.z : en.z;
+    const z = zoneKey && ZONES[zoneKey];
+    let map = "";
+    if (z) {
+      const pins = en.t === "npc" ? [en.loc, en.alt].filter((p) => p && p.z === zoneKey) : [];
+      map = `<div class="ent-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${pins.map((p) => `<i class="ent-pin" style="left:${p.x}%;top:${p.y}%"></i>`).join("")}</div>
+        <div class="ent-loc">🗺️ ${esc(z[0])} <small>(${esc(z[1])})</small>${en.t === "npc" ? ` · <b>${en.loc.x}, ${en.loc.y}</b> <button type="button" class="copy" data-copy="/way ${en.loc.x} ${en.loc.y} ${esc(en.es)}">Copiar /way</button>` : ""}</div>`;
+      if (en.alt) { const az = ZONES[en.alt.z]; map += `<p class="ent-alt">También patrulla por ${esc(az[0])} (${en.alt.x}, ${en.alt.y}).</p>`; }
+    }
+    $("#dlg-body").innerHTML = `<div class="ent-head">${en.i ? `<img src="${ICON(en.i, "large")}" alt="">` : `<span class="ent-big">${en.e}</span>`}<div><div class="ent-type">${en.e} ${TYPE_LABEL[en.t]}${en.role ? " · " + esc(en.role) : ""}</div><h3>${esc(en.es)}</h3><div class="ent-en">EN: <b>${esc(en.en)}</b></div></div></div>
+      ${en.u ? `<p class="ent-warn">⚠️ Nombre exclusivo de Forever o sin traducción oficial confirmada.</p>` : ""}
+      ${en.note ? `<p class="ent-note">${esc(en.note)}</p>` : ""}
+      ${typeof TT !== "undefined" && TT[k] ? `<div class="wtt wtt-inline"><div class="tt-box">${TT[k].h}</div></div>` : ""}
+      ${map}
+      ${en.t !== "zone" ? `<a class="ent-wh" href="${whUrl(en)}" target="_blank" rel="noopener">Ver en Wowhead (español) ↗</a>` : ""}`;
+    tip.hidden = true; tipKey = null;
+    const d = $("#dlg"); if (!d.open) d.showModal();
+  }
+
+  /* ---------- Tooltip estilo WoW (ficha de Wowhead en español) ---------- */
+  function ttHtml(k) {
+    const en = E[k]; if (!en) return "";
+    const tt = typeof TT !== "undefined" && TT[k];
+    let body;
+    if (tt) body = tt.h;
+    else {
+      const extra = en.t === "npc" ? `<div>${esc(en.role || "")}</div><div class="q">${esc(ZONES[en.loc.z][0])} (${en.loc.x}, ${en.loc.y})</div>`
+        : en.t === "zone" ? `<div class="q">Lugar</div>` : `<div class="q0">${TYPE_LABEL[en.t]} de Forever: sin ficha en la base de datos de Classic.</div>`;
+      body = `<b class="q1">${esc(en.es)}</b>${extra}`;
+    }
+    const note = en.note ? `<div class="tt-note">${esc(en.note)}</div>` : "";
+    return `${en.i ? `<img class="tt-icon" src="${ICON(en.i)}" alt="">` : ""}<div class="tt-box">${body}${note}<div class="tt-en">EN: ${esc(en.en)}</div></div>`;
+  }
+  const tip = document.createElement("div");
+  tip.className = "wtt"; tip.setAttribute("role", "tooltip"); tip.hidden = true;
+  document.body.appendChild(tip);
+  let tipKey = null;
+  function placeTip(x, y) {
+    const pad = 14, r = tip.getBoundingClientRect();
+    let left = x + pad, top = y + pad;
+    if (left + r.width > innerWidth - 8) left = Math.max(8, x - r.width - pad);
+    if (top + r.height > innerHeight - 8) top = Math.max(8, innerHeight - r.height - 8);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  const canHover = matchMedia("(hover: hover)").matches;
+  if (canHover) {
+    document.addEventListener("mouseover", (ev) => {
+      const el = ev.target.closest("[data-k]");
+      if (!el) { if (tipKey) { tip.hidden = true; tipKey = null; } return; }
+      if (el.dataset.k !== tipKey) { tipKey = el.dataset.k; tip.innerHTML = ttHtml(tipKey); tip.hidden = false; }
+      placeTip(ev.clientX, ev.clientY);
+    });
+    document.addEventListener("mousemove", (ev) => { if (tipKey) placeTip(ev.clientX, ev.clientY); });
+    document.addEventListener("focusin", (ev) => {
+      const el = ev.target.closest("[data-k]"); if (!el) return;
+      tipKey = el.dataset.k; tip.innerHTML = ttHtml(tipKey); tip.hidden = false;
+      const r = el.getBoundingClientRect(); placeTip(r.left, r.bottom);
+    });
+    document.addEventListener("focusout", () => { tip.hidden = true; tipKey = null; });
+    window.addEventListener("scroll", () => { tip.hidden = true; tipKey = null; }, { passive: true });
+  }
+
+  /* ---------- Utilidades ---------- */
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
+  function refreshWowhead() { try { window.$WowheadPower && window.$WowheadPower.refreshLinks(); } catch {} }
+
+  function route() {
+    const h = location.hash.slice(1);
+    if ($("#dlg").open) $("#dlg").close();
+    $$(".topnav button").forEach((b) => b.classList.toggle("on", b.dataset.view === (h === "glosario" ? "glossary" : h === "mapa" ? "map" : "guide")));
+    if (h === "glosario") renderGlossary();
+    else if (h === "mapa") renderMapView();
+    else renderChapter(CHAPTERS.some((c) => c.id === h) ? h : state.current);
+  }
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    const copy = t.closest("[data-copy]");
+    if (copy) {
+      const txt = copy.dataset.copy;
+      try { navigator.clipboard.writeText(txt).then(() => toast("📋 Copiado: " + txt), () => toast("Copia a mano: " + txt)); }
+      catch { toast("Copia a mano: " + txt); }
+      return;
+    }
+    const k = t.closest("[data-k]"); if (k) { openEntity(k.dataset.k); return; }
+    const duel = t.closest("[data-duel]");
+    if (duel) { const box = duel.closest(".duel"); $$(".duel-tab", box).forEach((b) => b.classList.toggle("on", b === duel)); $$(".duel-card", box).forEach((c) => c.classList.toggle("on", c.dataset.duelCard === duel.dataset.duel)); return; }
+    const zt = t.closest("[data-zone]"); if (zt) { store.set("mapzone", zt.dataset.zone); renderMapView(); return; }
+    const v = t.closest("[data-view]"); if (v) { location.hash = v.dataset.view === "glossary" ? "glosario" : v.dataset.view === "map" ? "mapa" : state.current; return; }
+    if (t.closest("#dlg-close") || t === $("#dlg")) $("#dlg").close();
+    if (t.closest("#menu-btn")) document.body.classList.toggle("nav-open");
+    if (t.closest("#theme-btn")) { const cur = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = cur; store.set("theme", cur); }
+  });
+  document.addEventListener("change", (ev) => {
+    const cb = ev.target.closest("[data-task]");
+    if (cb) { if (cb.checked) state.done[cb.dataset.task] = 1; else delete state.done[cb.dataset.task]; store.set("done", state.done); cb.closest("li").classList.toggle("is-done", cb.checked); renderNav();
+      const ch = CHAPTERS.find((c) => c.id === state.current); const pct = chapterPct(ch); const bar = $(".ch-prog div"); if (bar) bar.style.width = pct + "%"; if (pct === 100) toast("🎉 ¡Capítulo completado!"); }
+  });
+  document.addEventListener("input", (ev) => {
+    if (ev.target.id === "tl-range") updateTalentSim(+ev.target.value);
+    if (ev.target.id === "my-level") {
+      const lv = Math.min(60, Math.max(1, +ev.target.value || 1)); state.level = lv; store.set("level", lv);
+      if (state.view === "guide") { const y = window.scrollY; renderChapter(state.current); window.scrollTo({ top: y }); } else renderNav();
+    }
+  });
+  window.addEventListener("hashchange", route);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea")) return;
+    if (state.view !== "guide") return;
+    const i = CHAPTERS.findIndex((c) => c.id === state.current);
+    if (e.key === "ArrowRight" && CHAPTERS[i + 1]) location.hash = CHAPTERS[i + 1].id;
+    if (e.key === "ArrowLeft" && CHAPTERS[i - 1]) location.hash = CHAPTERS[i - 1].id;
+  });
+
+  // Confirmación en la propia página (confirm() no funciona dentro de un artifact).
+  $("#reset-btn").addEventListener("click", (ev) => {
+    const b = ev.currentTarget;
+    if (b.dataset.armed) { state.done = {}; store.set("done", {}); delete b.dataset.armed; b.textContent = "reiniciar"; route(); toast("Progreso borrado"); return; }
+    b.dataset.armed = "1"; b.textContent = "¿seguro? pulsa otra vez";
+    setTimeout(() => { delete b.dataset.armed; b.textContent = "reiniciar"; }, 4000);
+  });
+  $("#jump-btn").addEventListener("click", () => {
+    const fit = CHAPTERS.filter((c) => state.level >= c.lvl[0] && state.level <= c.lvl[1] && c.lvl[1] - c.lvl[0] < 59);
+    const pick = fit.find((c) => chapterPct(c) !== 100) || fit[0];
+    if (pick) location.hash = pick.id; else toast("No hay un paso específico para el nivel " + state.level);
+  });
+
+  /* ---------- Inicio ---------- */
+  const th = store.get("theme", null); if (th) document.documentElement.dataset.theme = th;
+  $("#my-level").value = state.level;
+  route();
+})();
