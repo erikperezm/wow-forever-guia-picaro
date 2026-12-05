@@ -5,19 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pícaro no-muerto PvP · WoW Forever</title>
   <meta name="description" content="Guía interactiva paso a paso: Pícaro no-muerto PvP del 1 al 60 en World of Warcraft: Forever.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗡️</text></svg>">
+  <link rel="icon" href="assets/app/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#15181f">
+  <link rel="apple-touch-icon" href="assets/app/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Guía Pícaro">
 </head>
 <body>
   <header class="topbar">
     <button type="button" id="menu-btn" class="icon-btn only-mobile" aria-label="Abrir índice">☰</button>
-    <a href="#c01" class="brand"><span class="brand-e">🗡️</span><span><b>Pícaro no-muerto</b><small>Guía PvP · WoW Forever</small></span></a>
-    <nav class="topnav">
-      <button type="button" data-view="guide" class="on">📖 <span>Guía</span></button>
-      <button type="button" data-view="map">🧭 <span>Mapa PNJ</span></button>
+    <a href="#hoy" class="brand"><span class="brand-e">🗡️</span><span><b>Pícaro no-muerto</b><small>Guía PvP · WoW Forever</small></span></a>
+    <div class="search" role="search">
+      <input type="search" id="q" placeholder="Buscar en la guía…  ( / )" autocomplete="off" aria-label="Buscar en la guía" aria-controls="q-res">
+      <div id="q-res" class="q-res" hidden></div>
+    </div>
+    <button type="button" id="search-btn" class="icon-btn only-mobile" aria-label="Buscar">🔍</button>
+    <nav class="topnav" aria-label="Secciones">
+      <button type="button" data-view="home">🏠 <span>Hoy</span></button>
+      <button type="button" data-view="guide">📖 <span>Guía</span></button>
+      <button type="button" data-view="gear">🎒 <span>Equipo</span></button>
+      <button type="button" data-view="map">🧭 <span>Mapa</span></button>
       <button type="button" data-view="glossary">📚 <span>Glosario</span></button>
     </nav>
     <div class="lvl-box">
@@ -37,6 +49,7 @@
         <div class="gprog"><div id="global-bar"></div></div>
         <div class="gprog-txt"><span id="global-txt"></span><button type="button" id="reset-btn" class="link-btn">reiniciar</button></div>
         <div class="save-row"><span id="save-state" class="save-state" title="El progreso se guarda automáticamente en este navegador">💾 Guardado automático</span><button type="button" id="backup-btn" class="small-btn">Copia / otro dispositivo</button></div>
+        <button type="button" id="install-btn" class="install-btn" hidden>📲 Instalar como app</button>
       </div>
       <nav id="nav" class="nav"></nav>
       <p class="side-foot">Basado en el «Manual de campo 01» (ed. 2/12/2026). Nombres españoles y coordenadas: Wowhead Classic (es). Valores sujetos a hotfix.</p>

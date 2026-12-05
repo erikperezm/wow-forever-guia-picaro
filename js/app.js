@@ -9,7 +9,7 @@
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem("wfr:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); if (k === "done" || k === "level") markSaved(); } catch { markSaved(true); } },
+    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); if (["done", "level", "own", "gold", "goals"].includes(k)) markSaved(); } catch { markSaved(true); } },
   };
   // Pide al navegador que no borre estos datos por falta de espacio.
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
@@ -25,8 +25,17 @@
     done: store.get("done", {}),
     level: store.get("level", 1),
     current: store.get("current", "c01"),
+    own: store.get("own", {}),
+    gold: store.get("gold", null),
+    goals: store.get("goals", null),
     view: "guide",
   };
+  const DEFAULT_GOALS = [
+    { id: "g1", name: "🐴 Montura: equitación + caballo esquelético", lvl: 40, cost: 100, note: "Estimado: 100 g base (unos 90 g con reputación Honorable en Entrañas). Confírmalo con Velma Warnam en Rémol." },
+    { id: "g2", name: "🔀 Doble especialización", lvl: 40, cost: null, note: "La guía aconseja reservar oro para ella. Precio por confirmar en el juego." },
+    { id: "g3", name: "📘 Rangos nuevos en el instructor", lvl: null, cost: null, note: "Cada nivel par aparecen rangos nuevos: guarda un colchón." },
+  ];
+  if (!Array.isArray(state.goals)) state.goals = DEFAULT_GOALS.map((g) => ({ ...g }));
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -76,7 +85,9 @@
   R.steps = (b) => `<ol class="steps">${b.items.map(([k, t]) => `<li><span class="step-k">${esc(k)}</span><span>${rich(t)}</span></li>`).join("")}</ol>`;
   R.checkpoints = (b) => `<div class="cps">${b.items.map(([k, t]) => `<div class="cp"><div class="cp-k">${esc(k)}</div><div class="cp-t">${rich(t)}</div></div>`).join("")}</div>`;
 
-  R.gear = (b) => `<div class="gear">${b.rows.map(([k, keys, t]) => `<div class="gear-row"><div class="gear-k">${esc(k)}</div><div class="gear-b">${keys.length ? `<div class="chips">${keys.map(chip).join("")}</div>` : ""}<p>${rich(t)}</p></div></div>`).join("")}</div>`;
+  const ownBtn = (k) => `<button type="button" class="own-t ${state.own[k] ? "on" : ""}" data-own="${k}" aria-pressed="${!!state.own[k]}" title="${state.own[k] ? "Ya lo tienes (pulsa para desmarcar)" : "Marcar como conseguido"}">${state.own[k] ? "✓ Lo tengo" : "＋ Lo tengo"}</button>`;
+  const ownChip = (k) => `<span class="own-wrap ${state.own[k] ? "is-own" : ""}">${chip(k)}${ownBtn(k)}</span>`;
+  R.gear = (b) => `<div class="gear">${b.rows.map(([k, keys, t]) => `<div class="gear-row"><div class="gear-k">${esc(k)}</div><div class="gear-b">${keys.length ? `<div class="chips">${keys.map(ownChip).join("")}</div>` : ""}<p>${rich(t)}</p></div></div>`).join("")}</div>`;
 
   R.inventory = (b) => `<div class="inv">${b.keys.map((k) => { const en = E[k];
     return `<button type="button" class="inv-slot" data-k="${k}" title="${esc(en.es)} (${esc(en.en)})">${en.i ? `<img src="${ICON(en.i, "large")}" alt="" loading="lazy">` : ""}<span class="inv-e">${en.e}</span><span class="inv-n">${esc(en.es)}</span></button>`; }).join("")}</div>`;
@@ -104,7 +115,7 @@
 
   R.duel = (b) => `<div class="duel"><div class="duel-tabs" role="tablist">${b.classes.map((c, i) => `<button type="button" role="tab" class="duel-tab ${i === 0 ? "on" : ""}" data-duel="${i}" style="--cc:${c.color}">${c.e} ${esc(c.cls)}</button>`).join("")}</div>${b.classes.map((c, i) => `<div class="duel-card ${i === 0 ? "on" : ""}" data-duel-card="${i}" style="--cc:${c.color}"><div class="duel-specs">${esc(c.specs)}</div><div class="duel-threat"><b>⚠️ Amenazas:</b> ${rich(c.threats)}</div><ul>${c.tips.map((t) => `<li>${rich(t)}</li>`).join("")}</ul><div class="duel-win">🏆 <b>Victoria:</b> ${rich(c.win)}</div></div>`).join("")}</div>`;
 
-  R.slots = (b) => `<div class="slots">${b.rows.map(([e, en, es, prio, stats, cost]) => `<div class="slot prio-${prio.split("/")[0].toLowerCase()}"><div class="slot-e">${e}</div><div class="slot-b"><b>${esc(es)}</b> <small>Premier Shadowhide ${esc(en)}</small><p>${rich(stats)}</p><div class="slot-meta"><span class="prio">Prioridad ${esc(prio)}</span><span>🎟️ ${esc(cost)}</span></div></div></div>`).join("")}</div>`;
+  R.slots = (b) => `<div class="slots">${b.rows.map(([e, en, es, prio, stats, cost]) => `<div class="slot prio-${prio.split("/")[0].toLowerCase()}"><div class="slot-e">${e}</div><div class="slot-b"><b>${esc(es)}</b> <small>Premier Shadowhide ${esc(en)}</small><p>${rich(stats)}</p><div class="slot-meta"><span class="prio">Prioridad ${esc(prio)}</span><span>🎟️ ${esc(cost)}</span>${ownBtn("set_" + en.toLowerCase().replace(/[^a-z]+/g, "_"))}</div></div></div>`).join("")}</div>`;
 
   /* Talentos de leveo con deslizador */
   R["talents-leveling"] = () => `<div class="tl" id="tl"><div class="tl-ctl"><label for="tl-range">Simular nivel <b id="tl-lv"></b></label><input type="range" id="tl-range" min="10" max="60" value="${Math.max(10, state.level)}"><div class="tl-sum" id="tl-sum"></div></div><ol class="tl-list" id="tl-list"></ol></div>`;
@@ -266,7 +277,7 @@
 
   /* ---------- Copia de seguridad del progreso ---------- */
   const SAVE_VER = 1;
-  function snapshot() { return { v: SAVE_VER, app: "wfr-picaro", at: new Date().toISOString(), done: state.done, level: state.level, current: state.current }; }
+  function snapshot() { return { v: SAVE_VER, app: "wfr-picaro", at: new Date().toISOString(), done: state.done, level: state.level, current: state.current, own: state.own, gold: state.gold, goals: state.goals }; }
   const b64enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const b64dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
   function validSave(o) { return o && typeof o === "object" && o.done && typeof o.done === "object"; }
@@ -275,6 +286,9 @@
     store.set("done", state.done);
     if (o.level) { state.level = Math.min(60, Math.max(1, +o.level || 1)); store.set("level", state.level); $("#my-level").value = state.level; }
     if (o.current && CHAPTERS.some((c) => c.id === o.current)) { state.current = o.current; store.set("current", o.current); }
+    if (o.own && typeof o.own === "object") { state.own = Object.fromEntries(Object.keys(o.own).map((k) => [k, 1])); store.set("own", state.own); }
+    if ("gold" in o) { state.gold = o.gold === null ? null : Math.max(0, +o.gold || 0); store.set("gold", state.gold); }
+    if (Array.isArray(o.goals)) { state.goals = o.goals.filter((g) => g && g.id && g.name).map((g) => ({ id: String(g.id), name: String(g.name).slice(0, 80), lvl: g.lvl ? +g.lvl : null, cost: g.cost === null || g.cost === undefined ? null : +g.cost, note: g.note ? String(g.note).slice(0, 200) : "", done: !!g.done })); store.set("goals", state.goals); }
   }
   function countDone(o) { return Object.keys(o.done || {}).length; }
   function openBackup() {
@@ -317,6 +331,200 @@
       .catch(() => toast("⚠️ Ese archivo no es una copia válida de la guía"));
   });
 
+  /* ---------- Nivel ---------- */
+  function setLevel(lv, fromInput) {
+    lv = Math.min(60, Math.max(1, Math.round(lv))); state.level = lv; store.set("level", lv);
+    if (!fromInput) $("#my-level").value = lv;
+    refreshView();
+  }
+  function refreshView() {
+    const y = window.scrollY;
+    if (state.view === "home") renderHome();
+    else if (state.view === "gear") renderGear();
+    else if (state.view === "guide") renderChapter(state.current);
+    else renderNav();
+    window.scrollTo({ top: y });
+  }
+  const parseLv = (lv) => { const [a, z] = String(lv).split("–").map(Number); return [a, z || a]; };
+  const plain = (txt) => String(txt).replace(/\{([a-z0-9_]+)\}/g, (_, k) => (E[k] ? E[k].es : k)).replace(/<[^>]+>/g, "");
+
+  /* ---------- Equipo: «lo tengo» ---------- */
+  function toggleOwn(k) {
+    if (state.own[k]) delete state.own[k]; else state.own[k] = 1;
+    store.set("own", state.own);
+    toast(state.own[k] ? "🎒 Marcado como conseguido" : "Desmarcado");
+    if (state.view === "home" || state.view === "gear") { refreshView(); return; }
+    $$(`[data-own="${k}"]`).forEach((b) => { const on = !!state.own[k]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "✓ Lo tengo" : "＋ Lo tengo"; const w = b.closest(".own-wrap"); if (w) w.classList.toggle("is-own", on); });
+  }
+  function gearRows() {
+    const rows = [];
+    CHAPTERS.forEach((ch) => ch.blocks.forEach((b) => {
+      if (b.type === "gear") b.rows.forEach(([lv, keys, txt]) => keys.length && rows.push({ ch, lv, range: parseLv(lv), keys, txt }));
+    }));
+    return rows;
+  }
+  function setRows() {
+    const out = [];
+    CHAPTERS.forEach((ch) => ch.blocks.forEach((b) => { if (b.type === "slots") b.rows.forEach(([e, en, es, prio, stats, cost]) => out.push({ ch, k: "set_" + en.toLowerCase().replace(/[^a-z]+/g, "_"), e, en, es, prio, cost })); }));
+    return out;
+  }
+  let gearFilter = "all";
+  function gearCard(k, row) {
+    const en = E[k]; const on = !!state.own[k];
+    return `<div class="gcard ${on ? "is-own" : ""}"><button type="button" class="gcard-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}</b><small>${esc(en.en)}${row ? " · Nv " + esc(row.lv) : ""}</small></span></button>${ownBtn(k)}</div>`;
+  }
+  function renderGear() {
+    state.view = "gear";
+    const rows = gearRows(); const sets = setRows();
+    const keys = [...new Set(rows.flatMap((r) => r.keys))].concat(sets.map((s) => s.k));
+    const have = keys.filter((k) => state.own[k]).length;
+    const show = (k) => gearFilter === "all" || (gearFilter === "own" ? state.own[k] : !state.own[k]);
+    const byCh = {};
+    rows.forEach((r) => { (byCh[r.ch.id] = byCh[r.ch.id] || { ch: r.ch, rows: [] }).rows.push(r); });
+    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Seguimiento</div><h2><span class="ch-e">🎒</span>Mi equipo</h2><p class="ch-sub">Marca las piezas que ya tienes. Se guarda con tu progreso y aparece en «Hoy» lo que te falta para tu nivel.</p>
+      <div class="gear-sum"><div class="ring" style="--p:${keys.length ? Math.round(100 * have / keys.length) : 0}"><span>${have}/${keys.length}</span></div><div class="seg" role="group" aria-label="Filtro">${[["all", "Todo"], ["miss", "Me falta"], ["own", "Lo tengo"]].map(([f, l]) => `<button type="button" class="${gearFilter === f ? "on" : ""}" data-gearf="${f}">${l}</button>`).join("")}</div></div></header>
+      ${Object.values(byCh).map(({ ch, rows }) => `<section class="gsec"><h3 class="bh">${ch.emoji} ${esc(ch.title)} <a class="gsec-link" href="#${ch.id}">ver capítulo →</a></h3>${rows.map((r) => { const ks = r.keys.filter(show); if (!ks.length) return ""; const now = state.level >= r.range[0] && state.level <= r.range[1];
+        return `<div class="glv ${now ? "is-now" : ""}"><div class="glv-k">Nv ${esc(r.lv)}${now ? " <em>tu nivel</em>" : ""}</div><div class="gcards">${ks.map((k) => gearCard(k, null)).join("")}</div></div>`; }).join("")}</section>`).join("")}
+      ${sets.length ? `<section class="gsec"><h3 class="bh">🧥 Conjunto PvP (Premier Shadowhide)</h3><div class="gcards">${sets.filter((s) => show(s.k)).map((s) => `<div class="gcard ${state.own[s.k] ? "is-own" : ""}"><a class="gcard-main" href="#${s.ch.id}"><span class="gcard-e">${s.e}</span><span><b>${esc(s.es)}</b><small>${esc(s.en)} · ${esc(s.cost)}</small></span></a>${ownBtn(s.k)}</div>`).join("")}</div></section>` : ""}
+    </article>`;
+    renderNav();
+  }
+
+  /* ---------- Oro ---------- */
+  function goldCard() {
+    const goals = [...state.goals].sort((a, b) => (a.done - b.done) || ((a.lvl || 99) - (b.lvl || 99)));
+    let left = state.gold || 0; const pending = goals.filter((g) => !g.done && g.cost);
+    const total = pending.reduce((a, g) => a + g.cost, 0);
+    return `<section class="card gold"><h3>💰 Planificador de oro</h3>
+      <div class="gold-top"><label>Mi oro ahora <input type="number" id="my-gold" min="0" step="1" inputmode="numeric" value="${state.gold ?? ""}" placeholder="0"> g</label>
+      <div class="gold-tot">${total ? (state.gold >= total ? `<b class="ok">✓ Cubres todo (${total} g)</b>` : `Te faltan <b>${Math.max(0, total - (state.gold || 0))} g</b> de ${total} g`) : "Añade el precio de tus objetivos"}</div></div>
+      <ul class="goals">${goals.map((g) => { let pct = 0;
+        if (!g.done && g.cost) { pct = Math.min(100, Math.round(100 * Math.max(0, left) / g.cost)); left -= g.cost; }
+        const soon = g.lvl && !g.done && state.level >= g.lvl - 4;
+        return `<li class="${g.done ? "done" : ""} ${soon ? "soon" : ""}"><label class="goal-n"><input type="checkbox" data-goal-done="${g.id}" ${g.done ? "checked" : ""}><span>${esc(g.name)}${g.lvl ? ` <small>· nv ${g.lvl}</small>` : ""}</span></label>
+          <span class="goal-c"><input type="number" min="0" step="1" data-goal-cost="${g.id}" value="${g.cost ?? ""}" placeholder="¿?" aria-label="Precio en oro"> g</span>
+          <button type="button" class="goal-x" data-goal-del="${g.id}" aria-label="Quitar objetivo">×</button>
+          ${!g.done && g.cost ? `<div class="goal-bar"><i style="width:${pct}%"></i></div>` : ""}${g.note ? `<p class="goal-note">${esc(g.note)}</p>` : ""}</li>`; }).join("")}</ul>
+      <div class="goal-add"><input id="goal-name" placeholder="Nuevo objetivo (p. ej. Kit de armadura)" maxlength="60"><input id="goal-cost" type="number" min="0" placeholder="g"><input id="goal-lvl" type="number" min="1" max="60" placeholder="nv"><button type="button" id="goal-add" class="small-btn">Añadir</button></div>
+      <button type="button" id="goal-reset" class="link-btn">restablecer objetivos sugeridos</button></section>`;
+  }
+  function addGoal() {
+    const n = $("#goal-name").value.trim(); if (!n) { $("#goal-name").focus(); return; }
+    const c = $("#goal-cost").value, l = $("#goal-lvl").value;
+    state.goals.push({ id: "u" + Date.now().toString(36), name: n.slice(0, 60), cost: c === "" ? null : Math.max(0, +c), lvl: l === "" ? null : Math.min(60, Math.max(1, +l)), note: "" });
+    store.set("goals", state.goals); refreshView(); toast("💰 Objetivo añadido");
+  }
+
+  /* ---------- Hoy ---------- */
+  function nextTasks(n) {
+    const fit = CHAPTERS.filter((c) => state.level >= c.lvl[0] && state.level <= c.lvl[1])
+      .sort((a, b) => (a.lvl[1] - a.lvl[0]) - (b.lvl[1] - b.lvl[0]) || CHAPTERS.indexOf(a) - CHAPTERS.indexOf(b));
+    const out = [];
+    for (const ch of fit) ch.blocks.forEach((b, bi) => { if (b.type === "tasks") b.items.forEach((t, i) => { const id = `${ch.id}-${bi}-${i}`; if (!state.done[id]) out.push({ ch, id, t }); }); });
+    return out.slice(0, n);
+  }
+  function renderHome() {
+    state.view = "home";
+    const all = CHAPTERS.flatMap(chapterTasks); const d = all.filter((i) => state.done[i]).length; const pct = all.length ? Math.round(100 * d / all.length) : 0;
+    const tasks = nextTasks(6);
+    const fitCh = CHAPTERS.filter((c) => state.level >= c.lvl[0] && state.level <= c.lvl[1] && c.lvl[1] - c.lvl[0] < 59);
+    const gear = gearRows().filter((r) => state.level >= r.range[0] && state.level <= r.range[1] + 2);
+    const gearKeys = [...new Set(gear.flatMap((r) => r.keys))];
+    const missing = gearKeys.filter((k) => !state.own[k]);
+    const last = CHAPTERS.find((c) => c.id === state.current) || CHAPTERS[0];
+    $("#main").innerHTML = `<article class="chapter home">
+      <header class="home-head">
+        <div><div class="ch-kicker">Tu partida</div><h2>Hola, pícaro 🗡️</h2><p class="ch-sub">Lo que toca ahora según tu nivel. Todo se guarda solo.</p></div>
+        <div class="home-stats">
+          <div class="lv-step"><button type="button" data-lvstep="-1" aria-label="Bajar nivel">−</button><div><small>Nivel</small><b>${state.level}</b></div><button type="button" data-lvstep="1" aria-label="Subir nivel">＋</button></div>
+          <div class="ring" style="--p:${pct}"><span>${pct}%</span></div>
+        </div>
+      </header>
+      <div class="home-grid">
+        <section class="card next"><h3>🎯 Tu siguiente paso</h3>
+          ${tasks.length ? `<ul class="tasks compact">${tasks.map(({ ch, id, t }) => `<li><label><input type="checkbox" data-task="${id}"><span class="tick" aria-hidden="true"></span><span class="tt">${rich(t)}<a class="from" href="#${ch.id}">${ch.emoji} Cap. ${ch.num}</a></span></label></li>`).join("")}</ul>`
+            : `<p class="empty">🎉 No quedan tareas para el nivel ${state.level}. Sube de nivel con ＋ o repasa la guía.</p>`}
+          <a class="card-link" href="#${last.id}">Continuar en «${esc(last.title)}» →</a></section>
+        <section class="card"><h3>🎒 Equipo para tu nivel</h3>
+          ${gearKeys.length ? `${missing.length ? `<div class="gcards mini">${missing.slice(0, 6).map((k) => gearCard(k)).join("")}</div>` : `<p class="empty">✓ Tienes todas las piezas recomendadas para el nivel ${state.level}.</p>`}` : `<p class="empty">No hay piezas concretas recomendadas para este nivel.</p>`}
+          <a class="card-link" href="#equipo">Ver todo mi equipo →</a></section>
+        ${goldCard()}
+        <section class="card"><h3>📖 Capítulos para tu nivel</h3>
+          <div class="ch-list">${(fitCh.length ? fitCh : CHAPTERS.slice(0, 4)).map((c) => { const p = chapterPct(c); return `<a href="#${c.id}" class="ch-pill"><span>${c.emoji}</span><span>${esc(c.title)}<small>Cap. ${c.num} · nv ${c.lvl[0]}–${c.lvl[1]}</small></span>${p !== null ? `<em class="nav-pct" style="--p:${p}">${p === 100 ? "✓" : p + "%"}</em>` : ""}</a>`; }).join("")}</div>
+          <a class="card-link" href="#mapa">🧭 Abrir el mapa de PNJ →</a></section>
+      </div></article>`;
+    renderNav();
+  }
+
+  /* ---------- Buscador ---------- */
+  let SIDX = null, sres = [], ssel = 0;
+  const norm = (x) => String(x).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function buildIndex() {
+    const idx = [];
+    CHAPTERS.forEach((ch) => {
+      idx.push({ kind: "cap", label: `${ch.emoji} ${ch.title}`, sub: `Capítulo ${ch.num} · ${ch.sub}`, ch, text: norm(ch.title + " " + ch.sub) });
+      ch.blocks.forEach((b, bi) => {
+        const add = (t, extra) => { const p = plain(t); if (p.trim()) idx.push({ kind: extra && extra.task ? "task" : "txt", label: p, sub: `${ch.emoji} Cap. ${ch.num} · ${ch.title}`, ch, text: norm(p), ...extra }); };
+        if (b.type === "tasks") b.items.forEach((t, i) => add(t, { task: `${ch.id}-${bi}-${i}` }));
+        else if (b.type === "h" || b.type === "p" || b.type === "callout") add(b.text);
+        else if (b.type === "tip") add(b.title + ": " + b.text);
+        else if (b.type === "table") b.rows.forEach((r) => add(r.join(" · ")));
+        else if (b.type === "route" || b.type === "steps" || b.type === "checkpoints" || b.type === "gear" || b.type === "abilities") (b.rows || b.items).forEach((r) => add(r.filter((x) => typeof x === "string").join(" · ")));
+      });
+    });
+    Object.entries(E).forEach(([k, en]) => idx.push({ kind: "ent", key: k, label: `${en.e || ""} ${en.es}`, sub: `${TYPE_LABEL[en.t] || ""} · ${en.en}${en.role ? " · " + en.role : ""}`, text: norm(en.es + " " + en.en + " " + (en.role || "")) }));
+    return idx;
+  }
+  function runSearch(q) {
+    const box = $("#q-res"); const n = norm(q.trim());
+    if (n.length < 2) { box.hidden = true; sres = []; return; }
+    SIDX = SIDX || buildIndex();
+    const words = n.split(/\s+/);
+    const scored = [];
+    for (const it of SIDX) {
+      if (!words.every((w) => it.text.includes(w))) continue;
+      let sc = { ent: 0, cap: 1, task: 2, txt: 3 }[it.kind] * 10;
+      if (it.text.startsWith(n)) sc -= 8; else if (it.text.includes(" " + n)) sc -= 4;
+      scored.push([sc + it.label.length / 200, it]);
+    }
+    scored.sort((a, b) => a[0] - b[0]);
+    sres = scored.slice(0, 14).map((x) => x[1]); ssel = 0;
+    const hl = (txt) => { let out = esc(txt.length > 140 ? txt.slice(0, 140) + "…" : txt); words.forEach((w) => { if (w.length < 2) return; const re = new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split("").map((c) => c + "[\\u0300-\\u036f]?").join("") + ")", "gi"); out = out.replace(re, "<mark>$1</mark>"); }); return out; };
+    const tag = { ent: "Ficha", cap: "Capítulo", task: "Tarea", txt: "Texto" };
+    box.innerHTML = sres.length ? sres.map((r, i) => `<button type="button" class="sr ${i === 0 ? "sel" : ""}" data-sr="${i}"><span class="sr-tag sr-${r.kind}">${tag[r.kind]}</span><span class="sr-b"><b>${hl(r.label.normalize("NFC"))}</b><small>${esc(r.sub)}</small></span></button>`).join("") : `<p class="sr-none">Sin resultados para «${esc(q)}»</p>`;
+    box.hidden = false;
+  }
+  function searchKeys(e) {
+    if (e.key === "Escape") { closeSearch(); e.target.blur(); return; }
+    if (!sres.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ssel = (ssel + (e.key === "ArrowDown" ? 1 : -1) + sres.length) % sres.length; $$(".sr").forEach((b, i) => b.classList.toggle("sel", i === ssel)); $$(".sr")[ssel].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Enter") { e.preventDefault(); pickResult(ssel); }
+  }
+  function closeSearch() { const b = $("#q-res"); if (b) b.hidden = true; document.body.classList.remove("search-open"); }
+  function pickResult(i) {
+    const r = sres[i]; if (!r) return;
+    closeSearch(); $("#q").value = ""; $("#q").blur();
+    if (r.kind === "ent") { openEntity(r.key); return; }
+    const go = () => {
+      let el = null;
+      if (r.task) el = $(`[data-task="${r.task}"]`)?.closest("li");
+      else if (r.kind === "txt") { const needle = r.label.slice(0, 40); el = $$("#main p, #main li, #main td, #main h3, #main aside, #main blockquote, #main .gear-row, #main .cp").find((x) => x.textContent.includes(needle)); }
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 2200); }
+    };
+    if (location.hash === "#" + r.ch.id) { go(); } else { location.hash = r.ch.id; setTimeout(go, 80); }
+  }
+
+  /* ---------- App instalable (PWA) ---------- */
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#install-btn").hidden = false; });
+  window.addEventListener("appinstalled", () => { $("#install-btn").hidden = true; toast("📲 Guía instalada"); });
+  function doInstall() { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; $("#install-btn").hidden = true; }); }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => { const w = reg.installing; w && w.addEventListener("statechange", () => { if (w.state === "activated" && navigator.serviceWorker.controller) toast("✨ Guía actualizada: recarga para ver lo nuevo"); }); });
+    }).catch(() => {});
+  }
+
   /* ---------- Utilidades ---------- */
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
@@ -326,10 +534,15 @@
     const h = location.hash.slice(1);
     if (h.startsWith("p=")) { checkIncoming(); return; }
     if ($("#dlg").open) $("#dlg").close();
-    $$(".topnav button").forEach((b) => b.classList.toggle("on", b.dataset.view === (h === "glosario" ? "glossary" : h === "mapa" ? "map" : "guide")));
-    if (h === "glosario") renderGlossary();
-    else if (h === "mapa") renderMapView();
+    closeSearch();
+    const view = { glosario: "glossary", mapa: "map", hoy: "home", "": "home", equipo: "gear" }[h] || "guide";
+    $$(".topnav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+    if (view === "glossary") renderGlossary();
+    else if (view === "map") renderMapView();
+    else if (view === "home") renderHome();
+    else if (view === "gear") renderGear();
     else renderChapter(CHAPTERS.some((c) => c.id === h) ? h : state.current);
+    $("#main").classList.remove("enter"); void $("#main").offsetWidth; $("#main").classList.add("enter");
   }
 
   /* ---------- Eventos ---------- */
@@ -351,11 +564,26 @@
       return;
     }
     if (t.closest("#backup-btn")) { openBackup(); return; }
+    const own = t.closest("[data-own]");
+    if (own) { toggleOwn(own.dataset.own); return; }
+    const lv = t.closest("[data-lvstep]");
+    if (lv) { setLevel(state.level + +lv.dataset.lvstep); return; }
+    const gf = t.closest("[data-gearf]");
+    if (gf) { gearFilter = gf.dataset.gearf; renderGear(); return; }
+    const gd = t.closest("[data-goal-del]");
+    if (gd) { state.goals = state.goals.filter((g) => g.id !== gd.dataset.goalDel); store.set("goals", state.goals); refreshView(); return; }
+    if (t.closest("#goal-add")) { addGoal(); return; }
+    if (t.closest("#goal-reset")) { state.goals = DEFAULT_GOALS.map((g) => ({ ...g })); store.set("goals", state.goals); refreshView(); return; }
+    const sr = t.closest("[data-sr]");
+    if (sr) { pickResult(+sr.dataset.sr); return; }
+    if (t.closest("#search-btn")) { document.body.classList.add("search-open"); $("#q").focus(); return; }
+    if (t.closest("#install-btn")) { doInstall(); return; }
+    if (!t.closest(".search")) closeSearch();
     const k = t.closest("[data-k]"); if (k) { openEntity(k.dataset.k); return; }
     const duel = t.closest("[data-duel]");
     if (duel) { const box = duel.closest(".duel"); $$(".duel-tab", box).forEach((b) => b.classList.toggle("on", b === duel)); $$(".duel-card", box).forEach((c) => c.classList.toggle("on", c.dataset.duelCard === duel.dataset.duel)); return; }
     const zt = t.closest("[data-zone]"); if (zt) { store.set("mapzone", zt.dataset.zone); renderMapView(); return; }
-    const v = t.closest("[data-view]"); if (v) { location.hash = v.dataset.view === "glossary" ? "glosario" : v.dataset.view === "map" ? "mapa" : state.current; return; }
+    const v = t.closest("[data-view]"); if (v) { location.hash = { glossary: "glosario", map: "mapa", home: "hoy", gear: "equipo" }[v.dataset.view] || state.current; return; }
     if (t.closest("#dlg-close") || t === $("#dlg")) $("#dlg").close();
     if (t.closest("#menu-btn")) document.body.classList.toggle("nav-open");
     if (t.closest("#theme-btn")) { const cur = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = cur; store.set("theme", cur); }
@@ -363,17 +591,23 @@
   document.addEventListener("change", (ev) => {
     const cb = ev.target.closest("[data-task]");
     if (cb) { if (cb.checked) state.done[cb.dataset.task] = 1; else delete state.done[cb.dataset.task]; store.set("done", state.done); cb.closest("li").classList.toggle("is-done", cb.checked); renderNav();
-      const ch = CHAPTERS.find((c) => c.id === state.current); const pct = chapterPct(ch); const bar = $(".ch-prog div"); if (bar) bar.style.width = pct + "%"; if (pct === 100) toast("🎉 ¡Capítulo completado!"); }
+      if (state.view === "home") { setTimeout(() => { if (state.view === "home") { const y = window.scrollY; renderHome(); window.scrollTo({ top: y }); } }, 450); return; }
+      const ch = CHAPTERS.find((c) => c.id === state.current); const pct = chapterPct(ch); const bar = $(".ch-prog div"); if (bar) bar.style.width = pct + "%"; if (pct === 100 && cb.checked) toast("🎉 ¡Capítulo completado!"); }
+    const gc = ev.target.closest("[data-goal-done]");
+    if (gc) { const g = state.goals.find((x) => x.id === gc.dataset.goalDone); if (g) { g.done = gc.checked; store.set("goals", state.goals); refreshView(); } }
+    const gk = ev.target.closest("[data-goal-cost]");
+    if (gk) { const g = state.goals.find((x) => x.id === gk.dataset.goalCost); if (g) { g.cost = gk.value === "" ? null : Math.max(0, +gk.value); store.set("goals", state.goals); refreshView(); } }
+    if (ev.target.id === "my-gold") { state.gold = ev.target.value === "" ? null : Math.max(0, +ev.target.value); store.set("gold", state.gold); refreshView(); }
   });
   document.addEventListener("input", (ev) => {
     if (ev.target.id === "tl-range") updateTalentSim(+ev.target.value);
-    if (ev.target.id === "my-level") {
-      const lv = Math.min(60, Math.max(1, +ev.target.value || 1)); state.level = lv; store.set("level", lv);
-      if (state.view === "guide") { const y = window.scrollY; renderChapter(state.current); window.scrollTo({ top: y }); } else renderNav();
-    }
+    if (ev.target.id === "my-level") setLevel(+ev.target.value || 1, true);
+    if (ev.target.id === "q") runSearch(ev.target.value);
   });
   window.addEventListener("hashchange", route);
   document.addEventListener("keydown", (e) => {
+    if (e.target.id === "q") { searchKeys(e); return; }
+    if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && !e.target.matches("input, textarea")) { e.preventDefault(); document.body.classList.add("search-open"); $("#q").focus(); return; }
     if (e.target.matches("input, textarea")) return;
     if (state.view !== "guide") return;
     const i = CHAPTERS.findIndex((c) => c.id === state.current);
@@ -398,5 +632,6 @@
   const th = store.get("theme", null); if (th) document.documentElement.dataset.theme = th;
   $("#my-level").value = state.level;
   { const at = store.get("savedAt", null); if (at) $("#save-state").textContent = `💾 Guardado · ${new Date(at).toLocaleDateString("es-ES")}`; }
+  $("#q").addEventListener("focus", (e) => { if (e.target.value) runSearch(e.target.value); });
   route();
 })();

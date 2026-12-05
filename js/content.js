@@ -94,6 +94,7 @@ const CHAPTERS = [
       { type: "h", text: "Defensivos y errores de uso" },
       { type: "p", text: "{evasion} sirve contra ataques físicos esquivables, no contra magia. {sprint} es movilidad ofensiva y de escape. {vanish} no garantiza salir si sufres daño periódico o área inmediata. {blind} e {gouge} se rompen con daño: corta el autoataque y evita usarlas sobre objetivos con DoT. {sap} ya <b>no rompe tu Sigilo</b> en Forever: aísla enemigos antes de abrir. Lleva {blinding} y {flash}." },
       { type: "tip", title: "Ejercicio", text: "Antes de nivel 30, vence tres enemigos individuales sin perder el control de la energía y escapa de una pelea con {gouge} + {sprint}." },
+      { type: "npcs", keys: ["davidtrias", "marion", "gcharles", "carolyn", "miles"] },
     ],
   },
   {
@@ -156,9 +157,9 @@ const CHAPTERS = [
         ["6–12", "{p_brill} y {z_tirisfal}", "Agrupa encargos por zona. Activa el vuelo de {z_undercity}, compra bolsas pequeñas y aprende profesión. Misión de clase al 10."],
         ["12–18", "{z_silverpine}", "{p_sepulcher}, senderos de {p_ambermill} y {p_pyrewood} con cuidado. Alterna {p_crossroads} si faltan misiones. Aprende espadas con {archibald} en {z_undercity}."],
         ["18–24", "{z_barrens}", "{p_crossroads} y {p_ratchet}; haz la cadena de venenos y Ganzúa antes de continuar. {p_wc} si acumulas misiones, {p_sfk} para objetivos de clase."],
-        ["24–30", "{z_hillsbrad} ({p_tarren})", "Sierra Espolón, sur de {z_barrens} y Vallefresno. {p_rfk} o {p_bfd} si el grupo y las recompensas lo justifican."],
+        ["24–30", "{z_hillsbrad} ({p_tarren})", "{z_stonetalon}, sur de {z_barrens} y {z_ashenvale}. {p_rfk} o {p_bfd} si el grupo y las recompensas lo justifican."],
       ]},
-      { type: "npcs", keys: ["renee", "garrett", "archibald"] },
+      { type: "npcs", keys: ["renee", "garrett", "archibald", "karos", "bates", "devrak", "boorand", "bragok", "zarise", "shay"] },
       { type: "h", text: "Rotación progresiva" },
       { type: "steps", items: [
         ["1–9", "{ss} hasta tener los PC necesarios para matar con {evis}; no necesitas cinco si dos bastan. Contra enemigos fuertes, {evasion} antes de bajar demasiado. Desde el 10, {snd} si el enemigo aguanta o vas a encadenar otro."],
@@ -181,13 +182,14 @@ const CHAPTERS = [
     title: "Ruta de leveo Horda 30–60", sub: "Alternativas si hay competencia, PvP abierto o misiones agotadas",
     blocks: [
       { type: "route", rows: [
-        ["30–35", "Mil Agujas, Desolace, norte de {z_stv}", "{p_sm} (cementerio/biblioteca); {q_xelthos} y {q_bhossca} si faltan."],
-        ["35–40", "Marjal Revolcafango, {z_stv}, {z_arathi}", "{p_sm}; {p_rfk} / {p_rfd} según nivel. Reserva oro para montura y dual spec."],
-        ["40–45", "Feralas, Tanaris, Tierras Inhóspitas, interior de {z_stv}", "{p_zf} hacia el tramo alto; {p_ulda} con grupo y misiones."],
-        ["45–50", "Feralas, Tanaris, Tierras del Interior, La Garganta de Fuego", "{p_mara} con misiones; mejora armas y primeros auxilios."],
-        ["50–55", "Cráter de Un'Goro, Frondavil, {z_steppes}, Azshara", "{p_st}, {p_brd} (primeras alas)."],
-        ["55–60", "Tierras de la Peste del Oeste y del Este, Cuna del Invierno, Silithus", "{p_brd}, Blackmaw Hold y mazmorras nuevas; empieza la preparación de 60."],
+        ["30–35", "{z_needles}, {z_desolace}, norte de {z_stv}", "{p_sm} (cementerio/biblioteca); {q_xelthos} y {q_bhossca} si faltan."],
+        ["35–40", "{z_dustwallow}, {z_stv}, {z_arathi}", "{p_sm}; {p_rfk} / {p_rfd} según nivel. Reserva oro para montura y dual spec."],
+        ["40–45", "{z_feralas}, {z_tanaris}, {z_badlands}, interior de {z_stv}", "{p_zf} hacia el tramo alto; {p_ulda} con grupo y misiones."],
+        ["45–50", "{z_feralas}, {z_tanaris}, {z_hinterlands}, {z_searing}", "{p_mara} con misiones; mejora armas y primeros auxilios."],
+        ["50–55", "{z_ungoro}, {z_felwood}, {z_steppes}, {z_azshara}", "{p_st}, {p_brd} (primeras alas)."],
+        ["55–60", "{z_wpl}, {z_epl}, {z_winterspring}, {z_silithus}", "{p_brd}, Blackmaw Hold y mazmorras nuevas; empieza la preparación de 60."],
       ]},
+      { type: "npcs", keys: ["urda", "thysta", "velma", "zacarias"] },
       { type: "h", text: "Cómo resolver una pelea de tres enemigos" },
       { type: "steps", items: [
         ["1", "Observa patrulla y ruta de retirada."],
@@ -268,6 +270,7 @@ const CHAPTERS = [
         "Pon kits de armadura en piernas, pecho, manos y pies: más armadura barata para PvP.",
         "Antes de fabricar algo caro, compara su coste con lo que pide la subasta.",
       ]},
+      { type: "npcs", keys: ["amoore", "jmoore", "edras", "burch"] },
       { type: "table", head: ["Combinación", "Para quién y por qué"], rows: [
         ["{skinning} + {lw} ⭐ <b>tu elección</b>", "Leveo cómodo y equipo propio. Buena opción PvE; kits y recetas con demanda. Vigila si sale más barato comprar."],
         ["{mining} + {engineering}", "La que recomienda la guía para PvP: granadas, reflectores, movilidad y aparatos. Minería alimenta la fabricación y vende excedentes."],
