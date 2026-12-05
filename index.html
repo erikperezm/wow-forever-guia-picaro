@@ -36,6 +36,7 @@
         <div class="sum-row"><span>Profesiones</span><b>🔪 Desuello + 🧵 Peletería</b></div>
         <div class="gprog"><div id="global-bar"></div></div>
         <div class="gprog-txt"><span id="global-txt"></span><button type="button" id="reset-btn" class="link-btn">reiniciar</button></div>
+        <div class="save-row"><span id="save-state" class="save-state" title="El progreso se guarda automáticamente en este navegador">💾 Guardado automático</span><button type="button" id="backup-btn" class="small-btn">Copia / otro dispositivo</button></div>
       </div>
       <nav id="nav" class="nav"></nav>
       <p class="side-foot">Basado en el «Manual de campo 01» (ed. 2/12/2026). Nombres españoles y coordenadas: Wowhead Classic (es). Valores sujetos a hotfix.</p>
@@ -47,6 +48,7 @@
     <button type="button" id="dlg-close" class="dlg-x" aria-label="Cerrar">✕</button>
     <div id="dlg-body"></div>
   </dialog>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
   <div id="toast" class="toast" role="status"></div>
 
   <script src="js/data.js"></script>

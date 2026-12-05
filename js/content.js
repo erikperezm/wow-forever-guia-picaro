@@ -582,11 +582,11 @@ const CHAPTERS = [
       { type: "slots", rows: [
         ["🥾", "Walkers", "Botas", "Alta", "Agilidad, aguante y efecto sobre {sprint}.", "10 marcas de Islas Lanza Negra"],
         ["👖", "Leggings", "Piernas", "Alta", "Aguante y agilidad.", "15 marcas de Warsong"],
-        ["🦺", "Mantle", "Hombros", "Alta/media", "AP y crítico.", "10 marcas de Arathi"],
+        ["💪", "Mantle", "Hombros", "Alta/media", "AP y crítico.", "10 marcas de Arathi"],
         ["🧤", "Vices", "Guantes", "Alta/media", "Daño y vida.", "10 marcas de Warsong"],
         ["🧥", "Hauberk", "Pecho", "Media", "Vida y crítico.", "15 marcas de Arathi"],
         ["⛑️", "Headguard", "Cabeza", "Media", "Vida y crítico.", "15 marcas de Alterac"],
-        ["🎗️", "Girdle / Armguards", "Cintura / Muñecas", "Baja", "Agilidad/aguante; compara con PvE.", "—"],
+        ["🥋", "Girdle / Armguards", "Cintura / Muñecas", "Baja", "Agilidad/aguante; compara con PvE.", "—"],
       ]},
       { type: "h", text: "Bonificaciones del conjunto raro" },
       { type: "checkpoints", items: [

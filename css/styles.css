@@ -408,3 +408,23 @@ h2, h3 { line-height: 1.25; }
 .tt-en { color: var(--q0); font-size: 11.5px; margin-top: 6px; }
 .wtt-inline { position: static; max-width: none; margin-top: 12px; pointer-events: auto; }
 .wtt-inline .tt-box { width: 100%; }
+
+/* ======================= Guardado del progreso ======================= */
+.save-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.save-state { font-size: 12px; color: var(--ok); }
+.save-state.flash { animation: savedflash .9s; }
+@keyframes savedflash { 0% { color: var(--accent2); } 100% { color: var(--ok); } }
+.bk h3 { margin: 0 0 4px; }
+.bk p { color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
+.bk-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin: 8px 0 16px; }
+.bk-stats b { color: var(--accent2); }
+.bk-opt { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--panel2); }
+.bk-opt h4 { margin: 0 0 4px; font-size: 15px; }
+.bk-opt p { margin: 0 0 10px; font-size: 13px; }
+.bk-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.bk-btns button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); }
+.bk-btns button:hover { border-color: var(--accent2); }
+.bk-btns .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bk-warn { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--accent2); padding-left: 10px; margin-top: 14px; }
+.restore-bar { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--accent2) 18%, var(--panel)); border: 1px solid var(--accent2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.restore-bar span { flex: 1; min-width: 200px; }

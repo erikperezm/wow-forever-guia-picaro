@@ -9,8 +9,17 @@
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem("wfr:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); } catch {} },
+    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); if (k === "done" || k === "level") markSaved(); } catch { markSaved(true); } },
   };
+  // Pide al navegador que no borre estos datos por falta de espacio.
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+  function markSaved(fail) {
+    const el = document.getElementById("save-state"); if (!el) return;
+    const t = new Date(); store.setRaw("savedAt", t.toISOString());
+    el.textContent = fail ? "⚠️ No se pudo guardar (¿modo privado?)" : `💾 Guardado · ${t.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  store.setRaw = (k, v) => { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); } catch {} };
 
   const state = {
     done: store.get("done", {}),
@@ -255,6 +264,59 @@
     window.addEventListener("scroll", () => { tip.hidden = true; tipKey = null; }, { passive: true });
   }
 
+  /* ---------- Copia de seguridad del progreso ---------- */
+  const SAVE_VER = 1;
+  function snapshot() { return { v: SAVE_VER, app: "wfr-picaro", at: new Date().toISOString(), done: state.done, level: state.level, current: state.current }; }
+  const b64enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const b64dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
+  function validSave(o) { return o && typeof o === "object" && o.done && typeof o.done === "object"; }
+  function applySave(o) {
+    state.done = Object.fromEntries(Object.entries(o.done).filter(([k]) => /^c\d\d-\d+-\d+$/.test(k)).map(([k]) => [k, 1]));
+    store.set("done", state.done);
+    if (o.level) { state.level = Math.min(60, Math.max(1, +o.level || 1)); store.set("level", state.level); $("#my-level").value = state.level; }
+    if (o.current && CHAPTERS.some((c) => c.id === o.current)) { state.current = o.current; store.set("current", o.current); }
+  }
+  function countDone(o) { return Object.keys(o.done || {}).length; }
+  function openBackup() {
+    const all = CHAPTERS.flatMap(chapterTasks).length, d = countDone(state);
+    const at = store.get("savedAt", null);
+    $("#dlg-body").innerHTML = `<div class="bk"><h3>💾 Tu progreso</h3>
+      <p>Cada casilla que marcas se guarda sola en este navegador: si cierras y vuelves a entrar desde el mismo ordenador y navegador, sigue ahí.</p>
+      <div class="bk-stats"><span>✅ <b>${d}</b> de ${all} tareas</span><span>🎚️ Nivel <b>${state.level}</b></span>${at ? `<span>🕒 Último guardado: <b>${new Date(at).toLocaleString("es-ES")}</b></span>` : ""}</div>
+      <div class="bk-opt"><h4>📱 Pasar el progreso a otro dispositivo</h4><p>Copia este enlace y ábrelo en el móvil u otro PC: cargará tus casillas marcadas.</p>
+        <div class="bk-btns"><button type="button" class="primary" data-bk="link">Copiar enlace con mi progreso</button></div></div>
+      <div class="bk-opt"><h4>📦 Copia de seguridad en archivo</h4><p>Descarga un archivo pequeño con tu progreso y cárgalo cuando quieras (por ejemplo, si borras el historial del navegador).</p>
+        <div class="bk-btns"><button type="button" data-bk="download">Descargar copia</button><button type="button" data-bk="import">Cargar copia…</button></div></div>
+      <p class="bk-warn">Si borras los datos de navegación o usas una ventana privada/incógnito, el navegador no conserva el progreso. Haz una copia de vez en cuando.</p></div>`;
+    tip.hidden = true; const dl = $("#dlg"); if (!dl.open) dl.showModal();
+  }
+  function copyText(txt, ok) {
+    const fallback = () => { window.prompt("Copia este texto:", txt); };
+    try { navigator.clipboard.writeText(txt).then(() => toast(ok), fallback); } catch { fallback(); }
+  }
+  function showRestoreBar(o) {
+    const main = $("#main"); const old = $(".restore-bar"); if (old) old.remove();
+    const bar = document.createElement("div"); bar.className = "restore-bar";
+    bar.innerHTML = `<span>📥 Este enlace trae un progreso guardado: <b>${countDone(o)}</b> tareas marcadas, nivel <b>${o.level || "?"}</b>. ¿Cargarlo? Sustituirá el progreso de este navegador (${countDone(state)} tareas).</span><button type="button" class="small-btn" data-restore="yes">Cargar progreso</button><button type="button" class="link-btn" data-restore="no">No, gracias</button>`;
+    main.prepend(bar);
+    bar.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-restore]"); if (!b) return;
+      if (b.dataset.restore === "yes") { applySave(o); toast("✅ Progreso cargado"); }
+      bar.remove(); history.replaceState(null, "", location.pathname + "#" + state.current); route();
+    });
+  }
+  function checkIncoming() {
+    const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)$/); if (!m) return false;
+    try { const o = b64dec(m[1]); if (!validSave(o)) throw 0; renderChapter(state.current); showRestoreBar(o); }
+    catch { toast("El enlace de progreso no es válido"); history.replaceState(null, "", location.pathname); return false; }
+    return true;
+  }
+  $("#import-file").addEventListener("change", (ev) => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    f.text().then((t) => { const o = JSON.parse(t); if (!validSave(o)) throw 0; applySave(o); $("#dlg").close(); route(); toast(`✅ Copia cargada: ${countDone(o)} tareas`); })
+      .catch(() => toast("⚠️ Ese archivo no es una copia válida de la guía"));
+  });
+
   /* ---------- Utilidades ---------- */
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
@@ -262,6 +324,7 @@
 
   function route() {
     const h = location.hash.slice(1);
+    if (h.startsWith("p=")) { checkIncoming(); return; }
     if ($("#dlg").open) $("#dlg").close();
     $$(".topnav button").forEach((b) => b.classList.toggle("on", b.dataset.view === (h === "glosario" ? "glossary" : h === "mapa" ? "map" : "guide")));
     if (h === "glosario") renderGlossary();
@@ -279,6 +342,15 @@
       catch { toast("Copia a mano: " + txt); }
       return;
     }
+    const bk = t.closest("[data-bk]");
+    if (bk) {
+      const act = bk.dataset.bk;
+      if (act === "link") copyText(location.origin + location.pathname + "#p=" + b64enc(snapshot()), "📋 Enlace copiado: ábrelo en tu otro dispositivo");
+      if (act === "download") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot(), null, 1)], { type: "application/json" })); a.download = `progreso-picaro-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); toast("📦 Copia descargada"); }
+      if (act === "import") $("#import-file").click();
+      return;
+    }
+    if (t.closest("#backup-btn")) { openBackup(); return; }
     const k = t.closest("[data-k]"); if (k) { openEntity(k.dataset.k); return; }
     const duel = t.closest("[data-duel]");
     if (duel) { const box = duel.closest(".duel"); $$(".duel-tab", box).forEach((b) => b.classList.toggle("on", b === duel)); $$(".duel-card", box).forEach((c) => c.classList.toggle("on", c.dataset.duelCard === duel.dataset.duel)); return; }
@@ -325,5 +397,6 @@
   /* ---------- Inicio ---------- */
   const th = store.get("theme", null); if (th) document.documentElement.dataset.theme = th;
   $("#my-level").value = state.level;
+  { const at = store.get("savedAt", null); if (at) $("#save-state").textContent = `💾 Guardado · ${new Date(at).toLocaleDateString("es-ES")}`; }
   route();
 })();
