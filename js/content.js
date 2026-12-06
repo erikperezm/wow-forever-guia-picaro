@@ -95,6 +95,15 @@ const CHAPTERS = [
       { type: "p", text: "{evasion} sirve contra ataques físicos esquivables, no contra magia. {sprint} es movilidad ofensiva y de escape. {vanish} no garantiza salir si sufres daño periódico o área inmediata. {blind} e {gouge} se rompen con daño: corta el autoataque y evita usarlas sobre objetivos con DoT. {sap} ya <b>no rompe tu Sigilo</b> en Forever: aísla enemigos antes de abrir. Lleva {blinding} y {flash}." },
       { type: "tip", title: "Ejercicio", text: "Antes de nivel 30, vence tres enemigos individuales sin perder el control de la energía y escapa de una pelea con {gouge} + {sprint}." },
       { type: "npcs", keys: ["davidtrias", "marion", "gcharles", "carolyn", "miles"] },
+
+      { type: "h", text: "Apuñalar en detalle: tu fuente de energía" },
+      { type: "table", head: ["Dato", "Valor"], rows: [
+        ["Desde", "Nivel 24. Lo tienen las tres especializaciones."],
+        ["Coste y reutilización", "5 de energía · 10 s"],
+        ["Energía que devuelve", "15 en el rango 1 y 25 en el rango 2: ganas 10 o 20 netos cada vez."],
+        ["Combina con", "{prep}, que reinicia su reutilización (hotfix del 3/12). En Combate, el talento Flash of Steel le quita 2 s y añade 15 de energía. En Sutileza, Boot Knife puede darte puntos de combo y desde el 4/12 abarata 10 tu siguiente remate."],
+      ]},
+      { type: "tip", title: "Cómo usarlo bien", text: "Úsalo siempre que esté disponible <b>y</b> tengas hueco de energía: si estás a 100, lo que devuelve se pierde. Lo ideal es justo después de un golpe caro ({bs}, {ss}, {cheap}). En PvP guarda uno para reponer energía antes de {kidney} o {gouge}. Datos de las guías de Warcraft Tavern; si en tu cliente ves otros números, mandan los del juego." },
     ],
   },
   {
@@ -207,6 +216,37 @@ const CHAPTERS = [
         ["50", "Mochila de reactivos, skill de arma y {picklock} cerca de 250."],
         ["55", "Comienza la cadena de Onyxia, guarda equipo de golpe y contacta una hermandad."],
         ["60", "Entrena rangos finales, establece dos builds, revisa consumibles y objetivo de equipo."],
+      ]},
+
+      { type: "h", text: "Rotación de Combate 30–60 (build 19/32/0)" },
+      { type: "p", text: "La energía se recupera de forma continua (unos 10 por segundo; el doble con {ar}). No hay «ticks» que esperar: <b>nunca dejes la energía llena</b> y gasta en cuanto puedas." },
+      { type: "steps", items: [
+        ["1", "<b>Apertura</b>: contra bichos normales, entra andando y empieza con {ss}. Contra élites o casters peligrosos, {cheap} desde sigilo."],
+        ["2", "<b>{snd} pronto</b>: con 1–2 PC al empezar. Dura poco a nivel bajo, pero sube mucho tu daño. Desde el 50, {isnd} lo alarga."],
+        ["3", "<b>{ss}</b> para generar PC, y <b>{shank}</b> cada vez que esté disponible: es energía gratis."],
+        ["4", "<b>{evis} con 3–5 PC</b>: con 5 si el bicho aguanta, con 3 si va a morir antes. Desde el 4/12, {aggression} sube un 30% el daño de {ss} y {evis} con los 3 puntos, así que esta es tu rotación principal."],
+        ["5", "<b>{riposte}</b> cada vez que se ilumine tras parar un golpe."],
+        ["6", "<b>Varios enemigos</b>: {bladeflurry} (desde el 30) más {evasion} si son 3 o más. Ojo: la ráfaga golpea al segundo objetivo y rompe un {sap}."],
+        ["7", "<b>Desde el 40</b>: {ar} más {bladeflurry} juntos en peleas difíciles (élites de misión, 3 enemigos). Con el doble de energía, encadena {ss} sin parar."],
+      ]},
+      { type: "checkpoints", items: [
+        ["30–39", "{ss} → {snd} (1–2 PC) → {ss} → {evis} (3–5 PC). {shank} cada 10 s. {bladeflurry} con 2 enemigos."],
+        ["40–49", "Igual, añadiendo {ar} en cada pelea difícil (5 min de reutilización). {evasion} si se te junta un tercero."],
+        ["50–60", "{ruth} te deja PC tras cada remate: encadena {snd} y {evis} sin empezar de cero. Prioridad: {snd} activo > {evis} con 5 PC > {ss}."],
+      ]},
+      { type: "tip", title: "Armas con Tajo y corte", text: "{hns}: con espadas y hachas ganas un 5% de probabilidad de golpe extra; con dagas y puños, probabilidad de crítico; con mazas, un 15% de penetración de armadura. Para tu build de Combate, espada o hacha en la mano derecha es lo más cómodo al subir de nivel." },
+
+      { type: "h", text: "A nivel 60 en mazmorras (PvE)" },
+      { type: "table", head: ["Prioridad", "Qué hacer"], rows: [
+        ["1. {snd}", "Mantenlo activo siempre. Si quedan menos de 2 s, renuévalo aunque sea con 1–2 PC."],
+        ["2. {shank}", "Siempre que esté disponible y no estés a tope de energía."],
+        ["3. {evis} con 5 PC", "Tu remate principal. Desde el 4/12 hace un 11% más de daño."],
+        ["4. {rupture}", "Solo en jefes largos que no sean inmunes a sangrado. Desde el 4/12 hace un 18% más de daño: compruébalo en Details! contra {evis}."],
+        ["5. {ss}", "Generador de PC con la energía que sobra."],
+        ["{expose}", "Solo si en el grupo no hay guerrero aplicando Hender armadura: no se acumulan."],
+        ["{feint}", "Cuando pases al tanque en la lista de amenaza."],
+        ["{bladeflurry} + {ar}", "En jefes o grupos de 2+, salvo que haya un enemigo controlado cerca (Polimorfia, {sap}): la ráfaga lo despierta."],
+        ["Venenos", "{instant} en la mano derecha y {deadly} en la izquierda. El veneno mortal hace un 35% más de daño desde el 4/12 y rinde mucho en jefes."],
       ]},
     ],
   },
@@ -406,6 +446,12 @@ const CHAPTERS = [
       { type: "macro", code: "#showtooltip Incapacitación\n/stopattack\n/cast Incapacitación", text: "Evita romper {gouge} con autoataques." },
       { type: "macro", code: "#showtooltip Golpe siniestro\n/startattack\n/cast Golpe siniestro", text: "Inicia el autoataque al generar PC. No la uses durante un control." },
       { type: "tip", title: "Si el nombre no coincide", text: "Abre el libro de hechizos y usa Mayús+clic para insertarlo en la macro. Prueba cada macro en un duelo amistoso." },
+
+      { type: "h", text: "Macros de combate" },
+      { type: "macro", code: "#showtooltip\n/cast [stealth] Golpe bajo; Golpe siniestro", text: "Una sola tecla: en sigilo abre con {cheap}; fuera de sigilo usa {ss}. Cambia «Golpe bajo» por «Emboscada» si abres con daga por detrás." },
+      { type: "macro", code: "#showtooltip Zapar\n/cast [@mouseover,harm,nodead][] Zapar", text: "{sap} al enemigo bajo el cursor sin cambiar de objetivo. Perfecto para zapar al compañero del sanador." },
+      { type: "macro", code: "#showtooltip Zapar\n/cast Robar\n/cast Zapar", text: "Roba y zapa en una pulsación: {pp} no activa el tiempo de reutilización global. Ideal para las Profundidades de Roca Negra." },
+      { type: "macro", code: "#showtooltip Ceguera\n/stopattack\n/cast [@mouseover,harm,nodead][] Ceguera", text: "{blind} al objetivo bajo el cursor, parando el autoataque para no romperla." },
     ],
   },
 
@@ -425,6 +471,18 @@ const CHAPTERS = [
         ["17/34/0 · Combate", "Daño sostenido, {riposte}, {ikick}, {bladeflurry} y {ar}; peor para reiniciar."],
       ]},
       { type: "tip", title: "No cambies cada vez que pierdas", text: "Para BG de objetivos, mantén el híbrido hasta saber qué problema quieres resolver: movilidad, daño o detección." },
+
+      { type: "h", text: "Cambios recientes que afectan a tu pícaro" },
+      { type: "table", head: ["Fecha", "Cambio", "Qué significa para ti"], rows: [
+        ["4–7/12", "{evis} +11% · {rupture} +18% · {instant} +20% · {deadly} +35%", "Más daño en todas las ramas. Los venenos y sangrados ganan valor en peleas largas."],
+        ["4–7/12", "Combate: {aggression} pasa a 10/20/30% de daño a {ss} y {evis} (antes 5/10/15%)", "La rotación {ss} → {evis} de Combate pega bastante más."],
+        ["4–7/12", "Sutileza: {hemo} 145% de daño de arma (210% con daga) y +40% al daño de {rupture} y {garrote} (antes 15%). Boot Knife abarata 10 el siguiente remate. El tope de Death Mark sube un 50%.", "La Sutileza profunda (19/0/32) gana atractivo en duelos."],
+        ["4–7/12", "Asesinato: {mutilate} 100% de daño de arma y +50% contra objetivos envenenados (antes 20%)", "La build 34/17/0 de dos dagas sube mucho."],
+        ["3/12", "{prep} reinicia {shank}. {relentless} (Asesinato) vuelve a funcionar.", "Un {shank} extra de energía tras {prep}."],
+        ["1/12", "Cada punto de aguante da 15 de salud (antes 10). Vendas, comida y pociones curan un 25% más.", "Las peleas duran más: tu {linen} y la venda tras {blind} valen más."],
+        ["1/12", "{sap} ya no sube la habilidad con armas.", "No uses {sap} para entrenar armas."],
+      ]},
+      { type: "tip", title: "Fuente", text: "Notas de los hotfixes de Blizzard del 1, 3 y 4–7 de diciembre, resumidas por Warcraft Tavern. El artículo no dice qué cambio entró el 4 y cuál el 7." },
     ],
   },
   {
@@ -448,6 +506,31 @@ const CHAPTERS = [
       { type: "h", text: "Energía y control avanzado" },
       { type: "p", text: "Acumula energía antes de {kidney}. Mantén margen para {kick} y la herramienta de escape. Vigila los <b>rendimientos decrecientes (DR)</b>: un segundo control de la misma categoría dura menos o falla. Registra el último stun, incapacidad y control de cada objetivo." },
       { type: "tip", title: "Objetivo de entrenamiento", text: "Aprende a ganar con {vanish} disponible. Cuando lo necesites, usa {prep} tras gastar los cooldowns que quieres recuperar." },
+
+      { type: "h", text: "Secuencia de stunlock, paso a paso" },
+      { type: "timeline", title: "Build 16/14/21 contra un objetivo sin defensivos", rows: [
+        ["0 s", ["premed"], 110, 2, "En sigilo y por detrás: {premed} da 2 PC sin gastar energía."],
+        ["0 s", ["cheap"], 70, 3, "{cheap} (cuesta 40 con {dirtydeeds}): aturdimiento de 4 s."],
+        ["1 s", ["bs"], 20, 4, "{bs} mientras está aturdido."],
+        ["2 s", ["shank"], 50, 4, "{shank}: cuesta 5 y devuelve 25. No da PC."],
+        ["3,5 s", ["kidney"], 40, 0, "Antes de que acabe {cheap}: {kidney} con 4 PC = 5 s más. No comparten rendimiento decreciente, así que dura entero."],
+        ["5,5 s", ["bs"], 0, 1, "{bs} con la energía acumulada."],
+        ["8,5 s", ["thistle", "gouge"], 65, 1, "Acaban los riñones: {thistle} y {gouge} enseguida (5,5 s con {igouge}). Ponte detrás mientras dure."],
+        ["14 s", ["bs", "shank"], 70, 2, "{bs} al acabar la Incapacitación y {shank} (ya disponible). Sigue con {bs} hasta 4–5 PC."],
+        ["~17 s", ["evis"], 0, 0, "{evis} o, si aún aguanta, otro {kidney} (ahora dura la mitad)."],
+        ["Si falla", ["blind", "prep", "vanish"], 0, 0, "{blind} (10 s, sin energía) → venda → {prep} → {vanish} → nuevo {cheap}. Espera a que pasen unos 15–20 s desde el primer {cheap} para que vuelva a durar entero."],
+      ], note: "Números aproximados: 10 de energía por segundo y 110 máxima con {vigor}. Los críticos, {initiative} y {ruth} te darán PC extra. Si no tienes {thistle}, acepta 1–2 s libres antes de {gouge} y tenla preparada si es caster ({kick})." },
+
+      { type: "h", text: "Rendimientos decrecientes (DR)" },
+      { type: "p", text: "Si encadenas controles de la <b>misma categoría</b> sobre un jugador, el segundo dura la mitad, el tercero un cuarto y el cuarto no hace nada. Se reinicia si pasan unos 15–20 s sin recibir un control de esa categoría." },
+      { type: "table", head: ["Categoría", "Tus controles", "Duración", "Comparte con"], rows: [
+        ["Aturdimiento", "{cheap}", "4 s", "Aturdimientos de otras clases: Martillo de justicia, Interceptar, Azote, Abalanzarse…"],
+        ["Golpe a los riñones", "{kidney}", "1 PC 2 s · 2 PC 3 s · 3 PC 4 s · 4 PC 5 s · 5 PC 6 s", "Nada: es su propia categoría. Por eso {cheap} → {kidney} funciona."],
+        ["Incapacitación", "{gouge}, {sap}", "{gouge} 4 s (5,5 con {igouge}) · {sap} hasta 45 s", "Probablemente entre sí: no abras con {sap} y metas {gouge} enseguida esperando la duración completa."],
+        ["Ceguera", "{blind}", "10 s", "Nada que uses tú."],
+        ["Miedo", "—", "—", "Miedo, Grito psíquico y Grito intimidador comparten categoría. {wotf} te libra de ellos."],
+      ]},
+      { type: "tip", title: "Datos sin confirmar en Forever", text: "Blizzard no ha publicado las categorías de DR de Forever. Esta tabla usa las de Classic y las duraciones del rango máximo. Pruébalo en duelos: si un control dura menos de lo esperado, ya estaba bajo DR." },
     ],
   },
   {

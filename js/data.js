@@ -78,7 +78,7 @@ const E = {
   blind:     { t: "spell", en: "Blind", es: "Ceguera", e: "🙈", i: "spell_shadow_mindsteal", id: 2094 },
   hemo:      { t: "spell", en: "Hemorrhage", es: "Hemorragia", e: "🩸", i: "spell_shadow_lifedrain", id: 16511 },
   mutilate:  { t: "spell", en: "Mutilate", es: "Mutilar", e: "✂️", i: "ability_rogue_shadowstrikes", id: 399960 },
-  shank:     { t: "spell", en: "Shank", es: "Apuñalar", e: "🔪", i: "inv_weapon_shortblade_15", u: true, note: "Técnica nueva de Forever (mano izquierda, devuelve energía). Nombre español según la guía." },
+  shank:     { t: "spell", en: "Shank", es: "Apuñalar", e: "🔪", i: "inv_weapon_shortblade_15", u: true, note: "Técnica nueva de Forever, desde el nivel 24. Cuesta 5 de energía, 10 s de reutilización, devuelve 15 de energía (25 en el rango 2). Preparación reinicia su reutilización (3/12). Nombre español según la guía." },
   poised:    { t: "spell", en: "Poised", es: "Disposición", e: "🧘", i: "ability_rogue_feint", u: true, note: "Técnica nueva de Forever. Nombre español según la guía." },
   sealfate:  { t: "spell", en: "Seal Fate", es: "Sello del destino", e: "🎲", i: "spell_shadow_chilltouch", id: 14190 },
   hsenses:   { t: "spell", en: "Heightened Senses", es: "Sentidos agudizados", e: "👁️", i: "ability_ambush", id: 30895 },
@@ -147,6 +147,7 @@ const E = {
   elusiveness: { t: "talent", en: "Elusiveness", es: "Elusión", e: "👻", i: "spell_magic_lesserinvisibilty", id: 14066 },
   quickget:    { t: "talent", en: "Quick Getaway", es: "Huida rápida", e: "🏃", i: "ability_rogue_sprint", u: true, note: "Talento nuevo de Forever; traducción no oficial." },
   prep:        { t: "talent", en: "Preparation", es: "Preparación", e: "⏱️", i: "spell_shadow_antishadow", id: 14185 },
+  relentless:  { t: "talent", en: "Relentless Strikes", es: "Golpes despiadados", e: "🔄", i: "ability_warrior_decisivestrike", id: 14179, note: "En Forever es un talento de Asesinato (en Classic era de Combate). Arreglado en el hotfix del 3/12." },
   ikick:       { t: "talent", en: "Improved Kick", es: "Patada mejorada", e: "🦶", i: "ability_kick", id: 13754 },
 
   /* ---------------- Objetos ---------------- */

@@ -111,6 +111,7 @@
     return `<div class="keys">${keys.map(([k, e]) => `<button type="button" class="key" data-k="${e}"><kbd>${k}</kbd><img src="${ICON(E[e].i)}" alt="" loading="lazy"><span>${esc(E[e].es)}</span></button>`).join("")}</div><p class="bp">Patada, Golpe a los riñones, Ceguera, Esfumar, racial e insignia en teclas distintas accesibles sin soltar el movimiento.</p>`;
   };
 
+  R.timeline = (b) => `<figure class="tline"><figcaption>${rich(b.title)}</figcaption><ol>${b.rows.map(([t, keys, en, cp, txt]) => `<li><div class="tl-t">${esc(t)}</div><div class="tl-i">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i)}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join("")}</div><div class="tl-b"><p>${rich(txt)}</p><div class="tl-m"><span class="tl-en" title="Energía aproximada después de este paso"><i style="width:${Math.min(100, Math.round((en / 110) * 100))}%"></i><b>${en} ⚡</b></span><span class="tl-cp" title="Puntos de combo">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= cp ? "on" : ""}"></i>`).join("")}</span></div></div></li>`).join("")}</ol>${b.note ? `<p class="tl-note">${rich(b.note)}</p>` : ""}</figure>`;
   R.decision = (b) => `<div class="decision">${b.items.map(([e, title, keys, txt], i) => `<details class="dec" ${i === 0 ? "open" : ""}><summary><span class="dec-e">${e}</span><span class="dec-t">${esc(title)}</span><span class="dec-seq">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i, "small")}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join('<span class="arr">›</span>')}</span></summary><p>${rich(txt)}</p></details>`).join("")}</div>`;
 
   R.duel = (b) => `<div class="duel"><div class="duel-tabs" role="tablist">${b.classes.map((c, i) => `<button type="button" role="tab" class="duel-tab ${i === 0 ? "on" : ""}" data-duel="${i}" style="--cc:${c.color}">${c.e} ${esc(c.cls)}</button>`).join("")}</div>${b.classes.map((c, i) => `<div class="duel-card ${i === 0 ? "on" : ""}" data-duel-card="${i}" style="--cc:${c.color}"><div class="duel-specs">${esc(c.specs)}</div><div class="duel-threat"><b>⚠️ Amenazas:</b> ${rich(c.threats)}</div><ul>${c.tips.map((t) => `<li>${rich(t)}</li>`).join("")}</ul><div class="duel-win">🏆 <b>Victoria:</b> ${rich(c.win)}</div></div>`).join("")}</div>`;
@@ -469,7 +470,7 @@
         else if (b.type === "h" || b.type === "p" || b.type === "callout") add(b.text);
         else if (b.type === "tip") add(b.title + ": " + b.text);
         else if (b.type === "table") b.rows.forEach((r) => add(r.join(" · ")));
-        else if (b.type === "route" || b.type === "steps" || b.type === "checkpoints" || b.type === "gear" || b.type === "abilities") (b.rows || b.items).forEach((r) => add(r.filter((x) => typeof x === "string").join(" · ")));
+        else if (b.type === "route" || b.type === "steps" || b.type === "timeline" || b.type === "checkpoints" || b.type === "gear" || b.type === "abilities") (b.rows || b.items).forEach((r) => add(r.filter((x) => typeof x === "string").join(" · ")));
       });
     });
     Object.entries(E).forEach(([k, en]) => idx.push({ kind: "ent", key: k, label: `${en.e || ""} ${en.es}`, sub: `${TYPE_LABEL[en.t] || ""} · ${en.en}${en.role ? " · " + en.role : ""}`, text: norm(en.es + " " + en.en + " " + (en.role || "")) }));

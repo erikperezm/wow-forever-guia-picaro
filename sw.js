@@ -1,6 +1,6 @@
 /* Service worker: la guía funciona sin conexión y se puede instalar como app.
    Archivo generado por tools/build_sw.py — no editar a mano. */
-const VERSION = "d45fb7d6bb";
+const VERSION = "4382f31a23";
 const CACHE = "guia-picaro-" + VERSION;
 const FILES = [
  "./",
@@ -48,6 +48,7 @@ const FILES = [
  "assets/icons/ability_stealth.jpg",
  "assets/icons/ability_vanish.jpg",
  "assets/icons/ability_warrior_challange.jpg",
+ "assets/icons/ability_warrior_decisivestrike.jpg",
  "assets/icons/ability_warrior_punishingblow.jpg",
  "assets/icons/ability_warrior_riposte.jpg",
  "assets/icons/ability_warrior_warcry.jpg",
@@ -200,7 +201,7 @@ const FILES = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("guia-picaro-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
