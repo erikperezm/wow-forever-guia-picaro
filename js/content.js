@@ -288,6 +288,98 @@ const CHAPTERS = [
       { type: "h", text: "Profesiones secundarias" },
       { type: "p", text: "{firstaid}: úsalo tras separar al enemigo, no bajo DoT. {cooking}: comida «bien alimentado». {fishing}: ingresos y materiales. {pp}/{picklock} y {poisons} son de clase y no ocupan plazas." },
       { type: "tip", title: "Legado", text: "Metas de clase, profesiones, honor y exploración dan puntos de Legado. <b>Talentoso</b> permite empezar antes, no supera 51 talentos. Prioriza beneficios de leveo antes del 60." },
+      { type: "callout", text: "¿Quieres sacar oro de verdad con Desuello + Peletería? Tienes la estrategia completa y actualizada en el <a href=\"#c09b\">💰 capítulo 09B · Guía de oro</a>." },
+    ],
+  },
+  {
+    id: "c09b", part: 1, num: "09B", emoji: "💰", lvl: [10, 60],
+    title: "Guía de oro: Desuello + Peletería", sub: "Cómo sacar oro de verdad con tu pícaro y tus profesiones (revisado el 6/12/2026)",
+    blocks: [
+      { type: "callout", text: "Resumen en una línea: <b>despelleja todo lo que mates, vende el cuero de nivel alto y los materiales escasos, usa el cuero barato para subir {lw} y llenar {crate}, y a 60 combina despellejar con {pp} y cajas de trastos</b>. Peletería da oro con kits, piezas que se ligan al equiparse y patrones de {favor}, no vendiendo lo que fabricas al vendedor." },
+      { type: "tip", title: "Lo que ha cambiado en Forever (y desmonta guías antiguas)", text: "<b>1)</b> Cada bicho se despelleja <b>una sola vez</b>. <b>2)</b> El 10/11 Blizzard bajó el precio de venta al vendedor de la armadura de Peletería, Sastrería y Herrería que se liga al recogerla: el viejo «fabricar y vender al vendedor» ya no compensa. <b>3)</b> Desde el 10/11, casi todas las misiones de nivel 48+ dan oro extra. <b>4)</b> No hay Ficha de WoW ni GDKP, y comprar oro puede activar una retención temporal de economía (bloquea comercio, correo y subasta). <b>5)</b> El 23/11 se nerfeó la granja del Centinela obsidiano de {p_ulda}. <b>6)</b> Hay materiales escasos nuevos, como el {pristine}, y objetos de campamento que se pueden vender." },
+
+      { type: "h", text: "Las 6 reglas que más oro te dan" },
+      { type: "steps", items: [
+        ["1", "<b>Despelleja siempre</b>, pero no te desvíes solo para despellejar mientras subes: la experiencia vale más que el cuero de nivel bajo."],
+        ["2", "<b>El cuero de nivel bajo casi no vale nada</b>: en la subasta de Orgrimmar el {lleather} se vendía a 25 cobres el 6/11, con más de 5.000 unidades. Úsalo para subir {lw} o llenar {crate}; no pierdas tiempo vendiéndolo."],
+        ["3", "<b>El oro está del {tleather} hacia arriba</b>: {rleather}, escamas, {devilsaur} y pieles especiales (oso de guerra, quimera, sable de hielo)."],
+        ["4", "<b>Guarda cada {pristine}</b>: es escaso y lo piden 126 recetas de tres profesiones. Mister Graphed lo vende a 5 g en Powderfuse Port (Riverglades, 78.2 51.9), así que en la subasta nadie pagará más."],
+        ["5", "<b>Vende en lotes y en el momento adecuado</b>: montones de 20, sin inundar la subasta. Las noches de jueves a domingo hay más compradores."],
+        ["6", "<b>Calcula el oro neto</b>: ventas − (materiales + depósitos perdidos + reparaciones). Si una fabricación te deja menos que vender el cuero, vende el cuero."],
+      ]},
+
+      { type: "h", text: "Ruta de despellejado por nivel (Horda)" },
+      { type: "p", text: "Fórmula de {skinning}: hasta el nivel 10 basta con 1 punto; del 11 al 19 necesitas (nivel − 10) × 10; desde el 20, nivel × 5. Un bicho de nivel 60 pide 300. Recuerda subir de rango: Oficial a 50, Experto a 125 y Artesano a 200. Puedes aprender Experto a nivel 10 y Artesano a nivel 25 (las profesiones de recolección los piden antes)." },
+      { type: "route", rows: [
+        ["10–20", "{z_barrens}, {z_silverpine}", "Zancudos, raptores y hienas de {z_barrens}. Saca {lleather} y {lhide}. Todo para subir {lw} y llenar cajas. Primeros {pristine}: varias guías los sitúan en las Escamaguadañas y Matriarcas de la sabana de {z_barrens} y en los Glotones Lunarrabia de {z_silverpine}."],
+        ["20–30", "{z_hillsbrad}, {z_stonetalon}, {z_ashenvale}", "{mleather} para tu equipo y kits. Empieza a separar: lo que no vas a fabricar en las próximas 2 horas, a la subasta."],
+        ["30–40", "{z_stv}, {z_dustwallow}, {z_desolace}, {z_badlands}", "Bestias de Nesingwary en {z_stv} (misiones y pieles a la vez) y cocodrilos de {z_dustwallow}. Saca {hleather}, {hhide} y el primer {tleather}: aquí empieza a entrar oro."],
+        ["40–50", "{z_tanaris}, {z_feralas}, {z_hinterlands}", "Escórpidos de {z_tanaris} (Abyssal Sands, Waterspring Field) para {scorpid}; tortugas Surf Glider en la costa sur para {turtle}. Lobos y yetis de {z_feralas}. Una guía calcula unos 42 g/h a nivel 47 en la costa de {z_tanaris} matando, despellejando y vendiendo botín."],
+        ["50–55", "{z_ungoro}, {z_steppes}", "Raptores y gorilas de {z_ungoro} para {tleather} y {thide}. Escórpidos del suroeste de {z_steppes} (Venomtip, Deathlash, Firetail) para {hscorpid}."],
+        ["55–60", "{z_silithus}, {z_epl}, {z_winterspring}, {z_wpl}", "Stonelash de {z_silithus} ({hscorpid} y {rleather}), murciélagos de Plaguewood en {z_epl}, sables de hielo y quimeras en {z_winterspring} ({frostsaber}, {chimera}) y osos enfermos en {z_wpl} ({warbear}). Los {devilsaur} de {z_ungoro} necesitan 270 de {skinning}."],
+      ]},
+
+      { type: "h", text: "Granjas de nivel 60 para un pícaro despellejador" },
+      { type: "p", text: "Las cifras son estimaciones de guías externas: unas suponen 60 pieles por hora con precios de la base de datos original, y la de mazmorra la publica una web que vende oro. Úsalas para comparar zonas, no como promesa. Tu servidor y tu ritmo cambian mucho el resultado." },
+      { type: "table", head: ["Granja", "Qué sacas", "Estimación", "Por qué va bien a tu pícaro"], rows: [
+        ["Murciélagos de Plaguewood, {z_epl} (56–58, 57 bichos, reaparecen en 6 min)", "{rleather}, {rhide} (~5%) y botín", "~13 g/h despellejando y vendiendo botín", "Sin élites; {bladeflurry} con dos a la vez y despellejas sin parar."],
+        ["Stonelash, {z_silithus} (54–58)", "{hscorpid}, {rleather}", "~9,5 g/h", "Escama pesada con demanda (kits y piezas de escórpido)."],
+        ["Firetail y Deathlash, suroeste de {z_steppes}", "{hscorpid}", "~9 g/h", "Cerca de {p_brd}: alterna con robar en la mazmorra."],
+        ["Sables de hielo, norte de Everlook, {z_winterspring}", "{frostsaber}, {rleather}", "~9 g/h", "El {frostsaber} lo piden piezas de nivel alto; véndelo en lotes pequeños."],
+        ["Demosaurios, {z_ungoro} (élites 54–56)", "{devilsaur}", "Variable: hay pocos y mucha competencia", "Sigilo para llegar el primero, {cheap} y {kidney} para rematar. Lo mejor es fabricar {dsgauntlets} y {dslegs} si tienes los patrones, porque se ligan al equiparse y los compran pícaros y cazadores."],
+        ["Robar en {p_brd}", "{hjunk}, oro suelto", "45–80 g/h según una guía que vende oro (cifra optimista)", "Exclusivo del pícaro: abres las cajas con {picklock} (la pesada pide 250 de {lockpicking})."],
+      ]},
+
+      { type: "h", text: "Peletería que deja beneficio" },
+      { type: "table", head: ["Qué fabricar", "Por qué da dinero", "Cuidado con…"], rows: [
+        ["{rugkit} (entrenador, 5 {rleather})", "Todo el mundo a 60 lo pone en piernas, pecho, manos y pies. Venta constante.", "Compara: 5 {rleather} sueltos frente al kit. Fabrícalo solo si el kit vale más."],
+        ["Kits de {favor}: Mystic Rugged (habilidad 235, 90 de favor) y Forceful Thick (185, 60 de favor)", "Recetas que pocos tienen = menos competencia.", "Cuestan favor; elige uno o dos que se vendan en tu servidor."],
+        ["Tooled Leather Gauntlets (260) y Blue Suede Hat (280)", "Recetas nuevas de Forever que se ligan al equiparse: se pueden vender en la subasta.", "Patrones de botín: si te sale uno, ese patrón ya es un negocio."],
+        ["{dsgauntlets} y {dslegs}", "El pre-raid clásico de pícaro y cazador. Siempre tiene compradores.", "Necesitas patrones y {devilsaur}. Precios muy variables según servidor."],
+        ["{curedrugged}", "Material de recetas épicas. Con 250 de {lw} puedes usar el {saltshaker} (cada 3 días) para convertir {deeprock} en {refsalt}.", "El {saltshaker} lo fabrica un ingeniero: cómpralo o pídelo con tus materiales."],
+        ["Objetos de campamento", "Se pueden comerciar y vender en la subasta (Tienda de campaña, Bastidor de curtido, Silla de campamento…).", "Los planos de nivel alto caen en mazmorras: si te sale uno, véndelo o explótalo."],
+      ]},
+      { type: "tip", title: "Lo que NO tienes que hacer", text: "No fabriques armadura que se liga al recogerla para venderla al vendedor: desde el 10/11 vale muy poco. Tampoco hagas caso de las guías de «vendor shuffle» de la beta que prometen 70–130 g/h; son de antes del nerf. Y no fundas tiempo en vender {lleather} o {mleather} si no vas a mover cientos de unidades." },
+
+      { type: "h", text: "Favor de mercader y cajas extraviadas" },
+      { type: "p", text: "Desde nivel 10 te caerán {crate} al azar. Llénalas con los materiales que piden (por ejemplo 20 {lleather}) y entrégalas para ganar un poco de oro y {favor}. Con el favor la Horda compra en <b>Durotar Supply and Logistics</b> 81 patrones de Peletería: conjuntos de nivel 30 como el Trapper's o el Defender's, kits de armadura y, a 300, la Leatherworking Certification por 1.000 de favor. Las cajas vacías también se venden en la subasta. Esta es la mejor salida para el cuero barato que te sobra." },
+
+      { type: "h", text: "Objetos de campamento de tus profesiones" },
+      { type: "table", head: ["Objeto", "Requisito y coste", "Efecto"], rows: [
+        ["Silla de campamento ({skinning})", "Desuello 20 · 3 {lleather} + 2 Simple Wood", "+2% de crítico durante 1 hora a quien se siente cerca. No se acumula con Aura de lechúcico lunar."],
+        ["Tienda de campaña ({lw})", "Peletería 20 · 5 {lleather}", "Todos los que se sientan cerca acumulan descanso, hasta un 5% de nivel."],
+        ["Bastidor de curtido ({lw})", "Peletería 125 (era 140; bajado el 6/11) · 5 {mleather}, 3 Fine Thread, 2 Simple Wood", "Fabrica reactivos y mantiene el efecto de la tienda. El plano lo suelta Razorclaw the Butcher en {p_sfk}."],
+        ["Guía de campo ({skinning})", "Desuello 140 · 3 {mleather}, 2 Slimy Murloc Scale, 1 Fine Thread", "Rastrear bestias durante 1 hora y el efecto de la silla. Plano: Lady Anacondra, {p_wc}."],
+        ["Banco de trampero ({skinning})", "Desuello 300 · 2 Simple Wood, 4 {hleather}, 1 Iron Bar", "Guarda una trampa y da el efecto de la silla. Plano en {p_sm} o {p_ubrs} (las guías no coinciden)."],
+      ]},
+      { type: "p", text: "Todo necesita una hoguera cerca y comparte un tiempo de reutilización de 1 hora; una hoguera básica admite hasta 3 objetos. Monta el campamento antes de una sesión de despellejar: experiencia descansada y crítico gratis." },
+
+      { type: "h", text: "Legado: mejoras que dan dinero" },
+      { type: "p", text: "<b>Bountiful Harvest</b> aumenta los materiales escasos al despellejar (un 20% más por rango, hasta un 100%): es la mejora más rentable para ti. <b>Performance Bonus</b> da probabilidad de favor doble con las cajas. <b>Dedicated Study</b> sube cada día un punto tu profesión más baja. <b>Working Overtime</b> cuenta {lockpicking} como profesión de clase." },
+
+      { type: "h", text: "Tu plan de oro" },
+      { type: "checkpoints", items: [
+        ["10–30", "Despelleja todo y sube {lw} con lo que sacas. Llena {crate} con el cuero sobrante. Guarda el {pristine}. Objetivo: llegar a 40 con 100 g para la montura (ver planificador en 🏠 Hoy)."],
+        ["30–40", "Empieza a vender {hleather}, {tleather} y escamas en lotes. Fabrica tus kits y algún objeto que se liga al equiparse si su precio supera al del cuero."],
+        ["40–50", "{z_tanaris} y {z_feralas}: misiones (dan oro extra desde el 48) más despellejar. Sube {lockpicking} con cajas de trastos y cofres."],
+        ["50–60", "Despelleja en {z_ungoro}, {z_silithus} y {z_epl}. Con 250 de {lw} empieza el ciclo de {curedrugged}. Ahorra para la montura rápida (unos 1.000 g según las guías)."],
+        ["60", "Rutina semanal: 2–3 sesiones de 45 min despellejando (Plaguewood o {z_silithus}) más una de robos en {p_brd}. Vende el jueves o el viernes. Apunta el oro de cada sesión y quédate con lo que más rinda en tu servidor."],
+      ]},
+
+      { type: "h", text: "Checklist de oro" },
+      { type: "tasks", items: [
+        "Monta tu primera Silla de campamento (Desuello 20) y tu Tienda de campaña (Peletería 20).",
+        "Rellena y entrega tu primera {crate} con cuero sobrante.",
+        "Llega a Experto (125) en {skinning} y {lw} antes de nivel 30.",
+        "Consigue el plano del Bastidor de curtido (Razorclaw the Butcher, {p_sfk}).",
+        "Guarda 100 g para la montura antes de nivel 40.",
+        "Sube {lockpicking} a 250 para abrir {hjunk}.",
+        "Aprende el {rugkit} (Artesano) y compara su precio con el del cuero.",
+        "Elige mejoras de Legado: Bountiful Harvest primero.",
+        "Prueba dos granjas de 60 durante 30 min cada una y apunta el oro neto.",
+        "Ahorra para la montura rápida de nivel 60.",
+      ]},
+      { type: "tip", title: "Fuentes y fecha", text: "Revisado el 6/12/2026 con los hotfixes oficiales de Forever hasta el 3/12 (resumidos por Warcraft Tavern) y guías de despellejado y peletería de noviembre y diciembre. Las cifras de oro por hora y las tasas de botín vienen de guías externas y de la base de datos de Classic: compruébalas en tu servidor. Los nombres marcados con * son de Forever y no tienen traducción oficial." },
     ],
   },
   {

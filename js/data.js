@@ -259,6 +259,44 @@ const E = {
 };
 
 /* Zonas, mazmorras y lugares como entidades de texto (no-NPC) */
+
+/* ---- Economía: cueros, pieles, kits y cajas (capítulo 09B) ---- */
+Object.assign(E, {
+  lleather: { t: "item", en: "Light Leather", es: "Cuero ligero", e: "🟫", i: "inv_misc_leatherscrap_03", id: 2318 },
+  mleather: { t: "item", en: "Medium Leather", es: "Cuero medio", e: "🟫", i: "inv_misc_leatherscrap_05", id: 2319 },
+  hleather: { t: "item", en: "Heavy Leather", es: "Cuero pesado", e: "🟫", i: "inv_misc_leatherscrap_07", id: 4234 },
+  tleather: { t: "item", en: "Thick Leather", es: "Cuero grueso", e: "🟫", i: "inv_misc_leatherscrap_08", id: 4304 },
+  rleather: { t: "item", en: "Rugged Leather", es: "Cuero basto", e: "🟫", i: "inv_misc_leatherscrap_02", id: 8170 },
+  lhide: { t: "item", en: "Light Hide", es: "Pellejo ligero", e: "🐾", i: "inv_misc_pelt_wolf_ruin_02", id: 783 },
+  hhide: { t: "item", en: "Heavy Hide", es: "Pellejo pesado", e: "🐾", i: "inv_misc_pelt_wolf_ruin_03", id: 4235 },
+  thide: { t: "item", en: "Thick Hide", es: "Pellejo grueso", e: "🐾", i: "inv_misc_pelt_bear_ruin_01", id: 8169 },
+  rhide: { t: "item", en: "Rugged Hide", es: "Pellejo basto", e: "🐾", i: "inv_misc_pelt_bear_ruin_02", id: 8171 },
+  turtle: { t: "item", en: "Turtle Scale", es: "Escama de tortuga", e: "🐢", i: "inv_misc_monsterscales_11", id: 8167 },
+  scorpid: { t: "item", en: "Scorpid Scale", es: "Escama de escórpido", e: "🦂", i: "inv_misc_monsterscales_02", id: 8154 },
+  hscorpid: { t: "item", en: "Heavy Scorpid Scale", es: "Escama de escórpido pesado", e: "🦂", i: "inv_misc_monsterscales_03", id: 15408 },
+  devilsaur: { t: "item", en: "Devilsaur Leather", es: "Cuero de demosaurio", e: "🦖", i: "inv_misc_pelt_03", id: 15417 },
+  warbear: { t: "item", en: "Warbear Leather", es: "Cuero de oso de guerra", e: "🐻", i: "inv_misc_pelt_bear_ruin_05", id: 15419 },
+  chimera: { t: "item", en: "Chimera Leather", es: "Cuero quimérico", e: "🐉", i: "inv_misc_leatherscrap_01", id: 15423 },
+  frostsaber: { t: "item", en: "Frostsaber Leather", es: "Cuero Sable de Hielo", e: "🐆", i: "inv_misc_pelt_06", id: 15422 },
+  curedrugged: { t: "item", en: "Cured Rugged Hide", es: "Pellejo basto curado", e: "🧂", i: "inv_misc_pelt_bear_03", id: 15407 },
+  deeprock: { t: "item", en: "Deeprock Salt", es: "Sal de roca", e: "🧂", i: "inv_misc_dust_02", id: 8150 },
+  refsalt: { t: "item", en: "Refined Deeprock Salt", es: "Sal de roca refinada", e: "🧂", i: "inv_misc_dust_01", id: 15409 },
+  saltshaker: { t: "item", en: "Salt Shaker", es: "Salero", e: "🧂", i: "inv_egg_05", id: 15846 },
+  rugkit: { t: "item", en: "Rugged Armor Kit", es: "Complemento basto para armadura", e: "🛡️", i: "inv_misc_armorkit_09", id: 15564 },
+  thickkit: { t: "item", en: "Thick Armor Kit", es: "Complemento grueso para armadura", e: "🛡️", i: "inv_misc_armorkit_07", id: 8173 },
+  heavykit: { t: "item", en: "Heavy Armor Kit", es: "Complemento pesado para armadura", e: "🛡️", i: "inv_misc_armorkit_16", id: 4265 },
+  medkit: { t: "item", en: "Medium Armor Kit", es: "Juego de armadura medio", e: "🛡️", i: "inv_misc_armorkit_15", id: 2313 },
+  lightkit: { t: "item", en: "Light Armor Kit", es: "Complemento para armadura ligera", e: "🛡️", i: "inv_misc_armorkit_17", id: 2304 },
+  dsgauntlets: { t: "item", en: "Devilsaur Gauntlets", es: "Guanteletes de demosaurio", e: "🧤", i: "inv_gauntlets_26", id: 15063 },
+  dslegs: { t: "item", en: "Devilsaur Leggings", es: "Leotardos de demosaurio", e: "👖", i: "inv_pants_wolf", id: 15062 },
+  hjunk: { t: "item", en: "Heavy Junkbox", es: "Caja de trastos pesada", e: "📦", i: "inv_box_03", id: 16885 },
+  sjunk: { t: "item", en: "Sturdy Junkbox", es: "Caja de trastos robusta", e: "📦", i: "inv_box_03", id: 16884 },
+  stjunk: { t: "item", en: "Worn Junkbox", es: "Caja de trastos desgastada", e: "📦", i: "inv_box_01", id: 16883 },
+  bjunk: { t: "item", en: "Battered Junkbox", es: "Caja de trastos maltrecha", e: "📦", i: "inv_box_01", id: 16882 },
+  pristine: { t: "item", en: "Pristine Leather", es: "Cuero prístino", e: "✨", i: "inv_misc_leatherscrap_04", u: true, note: "Material escaso (Scarce) nuevo de Forever. Solo sale al despellejar, sin tasa de botín confirmada. Lo usan 126 recetas de Peletería, Herrería y Sastrería." },
+  crate: { t: "item", en: "Waylaid Crate", es: "Caja extraviada", e: "📦", i: "inv_crate_02", u: true, note: "Sistema nuevo de Forever: botín aleatorio desde nivel 10. Se llena con materiales y se entrega a cambio de Favor de mercader." },
+  favor: { t: "item", en: "Merchant's Favor", es: "Favor de mercader", e: "🪙", i: "inv_misc_coin_02", u: true, note: "Moneda nueva de Forever. Con ella se compran 81 patrones de Peletería (Horda: Durotar Supply and Logistics)." },
+});
 const PLACES = {
   deathknell: ["Camposanto", "Deathknell", "tirisfal"],
   brill:      ["Rémol", "Brill", "tirisfal"],
