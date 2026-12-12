@@ -112,11 +112,47 @@
   };
 
   R.timeline = (b) => `<figure class="tline"><figcaption>${rich(b.title)}</figcaption><ol>${b.rows.map(([t, keys, en, cp, txt]) => `<li><div class="tl-t">${esc(t)}</div><div class="tl-i">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i)}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join("")}</div><div class="tl-b"><p>${rich(txt)}</p><div class="tl-m"><span class="tl-en" title="Energía aproximada después de este paso"><i style="width:${Math.min(100, Math.round((en / 110) * 100))}%"></i><b>${en} ⚡</b></span><span class="tl-cp" title="Puntos de combo">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= cp ? "on" : ""}"></i>`).join("")}</span></div></div></li>`).join("")}</ol>${b.note ? `<p class="tl-note">${rich(b.note)}</p>` : ""}</figure>`;
+  /* ---------- Ranura y fuente de cada objeto ---------- */
+  const SLOT_RX = [["Mano principal", "Armas"], ["Mano secundaria", "Armas"], ["Una mano", "Armas"], ["Dos manos", "Armas"], ["A distancia", "A distancia"], ["Arrojadiza", "A distancia"],
+    ["Cabeza", "Cabeza"], ["Cuello", "Cuello"], ["Hombro", "Hombros"], ["Espalda", "Espalda"], ["Pecho", "Pecho"], ["Muñeca", "Muñecas"], ["Manos", "Manos"], ["Cintura", "Cintura"], ["Piernas", "Piernas"], ["Pies", "Pies"], ["Dedo", "Anillos"], ["Alhaja", "Abalorios"]];
+  const SLOT_ORDER = ["Armas", "A distancia", "Cabeza", "Cuello", "Hombros", "Espalda", "Pecho", "Muñecas", "Manos", "Cintura", "Piernas", "Pies", "Anillos", "Abalorios", "Otros"];
+  const SLOT_E = { Armas: "⚔️", "A distancia": "🏹", Cabeza: "⛑️", Cuello: "📿", Hombros: "💪", Espalda: "🧣", Pecho: "🧥", "Muñecas": "🦾", Manos: "🧤", Cintura: "🥋", Piernas: "👖", Pies: "🥾", Anillos: "💍", Abalorios: "🔮", Otros: "📦" };
+  const slotCache = {};
+  function slotOf(k) {
+    if (k in slotCache) return slotCache[k];
+    const tt = typeof TT !== "undefined" && TT[k] ? " " + TT[k].h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") + " " : "";
+    const hit = SLOT_RX.find(([w]) => tt.includes(" " + w + " "));
+    return (slotCache[k] = hit ? hit[1] : (k.startsWith("set_") ? "Otros" : "Otros"));
+  }
+  const SRC = { q: ["📜", "Misión"], d: ["🏰", "Mazmorra"], c: ["🧵", "Fabricado por ti"], p: ["🚩", "Honor / reputación"], b: ["🐉", "Banda"], v: ["🪙", "Vendedor"], con: ["🧪", "Consumible"], g: ["📖", "Guía"] };
+  const srcTag = (s) => `<span class="src src-${s}">${SRC[s][0]} ${SRC[s][1]}</span>`;
+  R.items = (b) => `<div class="items">${b.rows.map(([k, lv, src, where]) => { const en = E[k]; if (!en) return chip(k); const sl = src === "con" ? "Consumible" : slotOf(k);
+    return `<div class="it ${state.own[k] ? "is-own" : ""}"><button type="button" class="it-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}${en.u ? '<sup class="chip-u">*</sup>' : ""}</b><small>${esc(en.en)}</small></span></button>
+      <div class="it-meta"><span class="it-slot">${SLOT_E[sl] || "🧪"} ${esc(sl)}</span><span class="it-lv">Nv ${esc(lv)}</span>${srcTag(src)}</div><div class="it-where">${rich(where)}</div>${src === "con" ? "" : ownBtn(k)}</div>`; }).join("")}</div>`;
+  const CMP_W = { pve: { agi: 1.7, str: 1, ap: 1, sta: 0.1, crit: 20, hit: 16, dps: 14 }, pvp: { agi: 1.9, str: 1, ap: 1, sta: 1.5, crit: 18, hit: 10, dps: 14 } };
+  const CMP_F = [["agi", "Agilidad"], ["str", "Fuerza"], ["ap", "Poder de ataque"], ["sta", "Aguante"], ["crit", "% crítico"], ["hit", "% golpe"], ["min", "Daño mín. (arma)"], ["max", "Daño máx. (arma)"], ["spd", "Velocidad (arma)"]];
+  R.compare = () => `<div class="cmp" id="cmp"><div class="cmp-top"><span>Perfil:</span><div class="seg" role="group" aria-label="Perfil">${[["pve", "PvE (mazmorras)"], ["pvp", "PvP"]].map(([v, l], i) => `<button type="button" data-cmp-prof="${v}" class="${i === 0 ? "on" : ""}">${l}</button>`).join("")}</div></div>
+    <div class="cmp-grid"><div></div><b>Pieza A</b><b>Pieza B</b>${CMP_F.map(([f, l]) => `<label for="cmp-a-${f}">${l}</label><input id="cmp-a-${f}" data-cmp="a" data-f="${f}" type="number" step="any" min="0" inputmode="decimal" placeholder="0"><input data-cmp="b" data-f="${f}" type="number" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="${l} (pieza B)">`).join("")}</div>
+    <div class="cmp-res" id="cmp-res" aria-live="polite">Escribe las estadísticas de las dos piezas.</div></div>`;
+  function runCompare() {
+    const box = $("#cmp"); if (!box) return;
+    const prof = ($("[data-cmp-prof].on", box) || {}).dataset?.cmpProf || "pve"; const W = CMP_W[prof];
+    const val = (side, f) => +($(`[data-cmp="${side}"][data-f="${f}"]`, box).value || 0);
+    const calc = (side) => { const dps = val(side, "spd") > 0 ? (val(side, "min") + val(side, "max")) / 2 / val(side, "spd") : 0;
+      const sc = val(side, "agi") * W.agi + val(side, "str") * W.str + val(side, "ap") * W.ap + val(side, "sta") * W.sta + val(side, "crit") * W.crit + val(side, "hit") * W.hit + dps * W.dps;
+      return { sc, dps }; };
+    const a = calc("a"), b = calc("b");
+    if (!a.sc && !b.sc) { $("#cmp-res").innerHTML = "Escribe las estadísticas de las dos piezas."; return; }
+    const diff = a.sc - b.sc; const best = Math.abs(diff) < 1 ? null : diff > 0 ? "A" : "B";
+    const pct = Math.min(a.sc, b.sc) > 0 ? Math.round(100 * Math.abs(diff) / Math.min(a.sc, b.sc)) : null;
+    $("#cmp-res").innerHTML = `<div class="cmp-sc"><span>A: <b>${a.sc.toFixed(0)}</b> pts${a.dps ? ` · ${a.dps.toFixed(1)} DPS` : ""}</span><span>B: <b>${b.sc.toFixed(0)}</b> pts${b.dps ? ` · ${b.dps.toFixed(1)} DPS` : ""}</span></div>
+      <p class="cmp-v">${best ? `🏆 <b>Mejor: pieza ${best}</b> (${Math.abs(diff).toFixed(0)} pts${pct !== null ? `, un ${pct}% más` : ""}) para ${prof === "pvp" ? "PvP" : "PvE"}.` : "⚖️ Prácticamente iguales: elige por bonificaciones o efectos."}</p>`;
+  }
   R.decision = (b) => `<div class="decision">${b.items.map(([e, title, keys, txt], i) => `<details class="dec" ${i === 0 ? "open" : ""}><summary><span class="dec-e">${e}</span><span class="dec-t">${esc(title)}</span><span class="dec-seq">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i, "small")}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join('<span class="arr">›</span>')}</span></summary><p>${rich(txt)}</p></details>`).join("")}</div>`;
 
   R.duel = (b) => `<div class="duel"><div class="duel-tabs" role="tablist">${b.classes.map((c, i) => `<button type="button" role="tab" class="duel-tab ${i === 0 ? "on" : ""}" data-duel="${i}" style="--cc:${c.color}">${c.e} ${esc(c.cls)}</button>`).join("")}</div>${b.classes.map((c, i) => `<div class="duel-card ${i === 0 ? "on" : ""}" data-duel-card="${i}" style="--cc:${c.color}"><div class="duel-specs">${esc(c.specs)}</div><div class="duel-threat"><b>⚠️ Amenazas:</b> ${rich(c.threats)}</div><ul>${c.tips.map((t) => `<li>${rich(t)}</li>`).join("")}</ul><div class="duel-win">🏆 <b>Victoria:</b> ${rich(c.win)}</div></div>`).join("")}</div>`;
 
-  R.slots = (b) => `<div class="slots">${b.rows.map(([e, en, es, prio, stats, cost]) => `<div class="slot prio-${prio.split("/")[0].toLowerCase()}"><div class="slot-e">${e}</div><div class="slot-b"><b>${esc(es)}</b> <small>Premier Shadowhide ${esc(en)}</small><p>${rich(stats)}</p><div class="slot-meta"><span class="prio">Prioridad ${esc(prio)}</span><span>🎟️ ${esc(cost)}</span>${ownBtn("set_" + en.toLowerCase().replace(/[^a-z]+/g, "_"))}</div></div></div>`).join("")}</div>`;
+  R.slots = (b) => `<div class="slots">${b.rows.map(([e, en, es, prio, stats, cost]) => `<div class="slot prio-${prio.split("/")[0].toLowerCase()}"><div class="slot-e">${e}</div><div class="slot-b"><b>${esc(es)}</b> <small>${esc(en)}</small><p>${rich(stats)}</p><div class="slot-meta"><span class="prio">Prioridad ${esc(prio)}</span><span>🎟️ ${esc(cost)}</span>${ownBtn("set_" + en.toLowerCase().replace(/[^a-z]+/g, "_"))}</div></div></div>`).join("")}</div>`;
 
   /* Talentos de leveo con deslizador */
   R["talents-leveling"] = () => `<div class="tl" id="tl"><div class="tl-ctl"><label for="tl-range">Simular nivel <b id="tl-lv"></b></label><input type="range" id="tl-range" min="10" max="60" value="${Math.max(10, state.level)}"><div class="tl-sum" id="tl-sum"></div></div><ol class="tl-list" id="tl-list"></ol></div>`;
@@ -360,7 +396,8 @@
   function gearRows() {
     const rows = [];
     CHAPTERS.forEach((ch) => ch.blocks.forEach((b) => {
-      if (b.type === "gear") b.rows.forEach(([lv, keys, txt]) => keys.length && rows.push({ ch, lv, range: parseLv(lv), keys, txt }));
+      if (b.type === "gear") b.rows.forEach(([lv, keys, txt]) => keys.length && rows.push({ ch, lv, range: parseLv(lv), keys, txt, src: "g" }));
+      if (b.type === "items") b.rows.forEach(([k, lv, src, where]) => src !== "con" && E[k] && rows.push({ ch, lv, range: parseLv(lv), keys: [k], txt: where, src }));
     }));
     return rows;
   }
@@ -372,21 +409,55 @@
   let gearFilter = "all";
   function gearCard(k, row) {
     const en = E[k]; const on = !!state.own[k];
-    return `<div class="gcard ${on ? "is-own" : ""}"><button type="button" class="gcard-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}</b><small>${esc(en.en)}${row ? " · Nv " + esc(row.lv) : ""}</small></span></button>${ownBtn(k)}</div>`;
+    return `<div class="gcard ${on ? "is-own" : ""}"><button type="button" class="gcard-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}</b><small>${esc(slotOf(k))}${row ? " · Nv " + esc(row.lv) : ""} · ${esc(en.en)}</small></span></button>${ownBtn(k)}</div>`;
+  }
+  let gearView = "slot", gearSrc = "all";
+  function gearIndex() {
+    const rows = gearRows(); const info = {};
+    rows.forEach((r) => r.keys.forEach((k) => { const cur = info[k]; if (!cur || r.src !== "g") info[k] = { k, ch: r.ch, lv: r.lv, range: r.range, src: r.src, txt: r.txt }; }));
+    return { rows, info };
+  }
+  function slotPlan(info) {
+    const by = {};
+    Object.values(info).forEach((it) => { const sl = slotOf(it.k); (by[sl] = by[sl] || []).push(it); });
+    Object.values(by).forEach((l) => l.sort((a, b) => a.range[0] - b.range[0]));
+    const plan = {};
+    for (const [sl, l] of Object.entries(by)) {
+      const owned = l.filter((it) => state.own[it.k] && it.range[0] <= state.level + 1);
+      const wear = owned.length ? owned[owned.length - 1] : null;
+      const cands = l.filter((it) => !state.own[it.k] && it.range[0] <= state.level + 2 && it.range[1] >= state.level - 2 && (!wear || it.range[0] > wear.range[0])); const next = cands.length ? cands[cands.length - 1] : null;
+      plan[sl] = { list: l, wear, next };
+    }
+    return plan;
   }
   function renderGear() {
     state.view = "gear";
-    const rows = gearRows(); const sets = setRows();
-    const keys = [...new Set(rows.flatMap((r) => r.keys))].concat(sets.map((s) => s.k));
+    const { rows, info } = gearIndex(); const sets = setRows();
+    const keys = Object.keys(info).concat(sets.map((s) => s.k));
     const have = keys.filter((k) => state.own[k]).length;
-    const show = (k) => gearFilter === "all" || (gearFilter === "own" ? state.own[k] : !state.own[k]);
-    const byCh = {};
-    rows.forEach((r) => { (byCh[r.ch.id] = byCh[r.ch.id] || { ch: r.ch, rows: [] }).rows.push(r); });
-    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Seguimiento</div><h2><span class="ch-e">🎒</span>Mi equipo</h2><p class="ch-sub">Marca las piezas que ya tienes. Se guarda con tu progreso y aparece en «Hoy» lo que te falta para tu nivel.</p>
-      <div class="gear-sum"><div class="ring" style="--p:${keys.length ? Math.round(100 * have / keys.length) : 0}"><span>${have}/${keys.length}</span></div><div class="seg" role="group" aria-label="Filtro">${[["all", "Todo"], ["miss", "Me falta"], ["own", "Lo tengo"]].map(([f, l]) => `<button type="button" class="${gearFilter === f ? "on" : ""}" data-gearf="${f}">${l}</button>`).join("")}</div></div></header>
-      ${Object.values(byCh).map(({ ch, rows }) => `<section class="gsec"><h3 class="bh">${ch.emoji} ${esc(ch.title)} <a class="gsec-link" href="#${ch.id}">ver capítulo →</a></h3>${rows.map((r) => { const ks = r.keys.filter(show); if (!ks.length) return ""; const now = state.level >= r.range[0] && state.level <= r.range[1];
-        return `<div class="glv ${now ? "is-now" : ""}"><div class="glv-k">Nv ${esc(r.lv)}${now ? " <em>tu nivel</em>" : ""}</div><div class="gcards">${ks.map((k) => gearCard(k, null)).join("")}</div></div>`; }).join("")}</section>`).join("")}
-      ${sets.length ? `<section class="gsec"><h3 class="bh">🧥 Conjunto PvP (Premier Shadowhide)</h3><div class="gcards">${sets.filter((s) => show(s.k)).map((s) => `<div class="gcard ${state.own[s.k] ? "is-own" : ""}"><a class="gcard-main" href="#${s.ch.id}"><span class="gcard-e">${s.e}</span><span><b>${esc(s.es)}</b><small>${esc(s.en)} · ${esc(s.cost)}</small></span></a>${ownBtn(s.k)}</div>`).join("")}</div></section>` : ""}
+    const show = (k) => (gearFilter === "all" || (gearFilter === "own" ? state.own[k] : !state.own[k])) && (gearSrc === "all" || (info[k] && info[k].src === gearSrc) || (gearSrc === "p" && k.startsWith("set_")));
+    const card = (it, tag) => `<div class="gcard ${state.own[it.k] ? "is-own" : ""} ${tag ? "tag-" + tag : ""}">${tag === "wear" ? '<em class="gtag">✓ Lo mejor que tienes</em>' : tag === "next" ? '<em class="gtag">⬆ Siguiente mejora</em>' : ""}<button type="button" class="gcard-main" data-k="${it.k}">${E[it.k].i ? `<img src="${ICON(E[it.k].i)}" alt="" loading="lazy">` : `<span class="gcard-e">${E[it.k].e}</span>`}<span><b>${esc(E[it.k].es)}</b><small>Nv ${esc(it.lv)} · ${SRC[it.src][0]} ${SRC[it.src][1]}</small></span></button>${ownBtn(it.k)}${it.txt ? `<div class="gcard-src">${rich(it.txt)}</div>` : ""}</div>`;
+    let body = "";
+    if (gearView === "slot") {
+      const plan = slotPlan(info);
+      body = SLOT_ORDER.filter((sl) => plan[sl]).map((sl) => { const p = plan[sl]; const list = p.list.filter((it) => show(it.k)); if (!list.length) return "";
+        return `<section class="gsec slot-sec"><h3 class="bh">${SLOT_E[sl]} ${sl} <small class="slot-sum">${p.wear ? `Llevas: <b>${esc(E[p.wear.k].es)}</b>` : "Sin pieza marcada"}${p.next ? ` · Siguiente: <b>${esc(E[p.next.k].es)}</b> (nv ${esc(p.next.lv)})` : ""}</small></h3>
+          <div class="gcards">${list.map((it) => card(it, p.wear === it ? "wear" : p.next === it ? "next" : "")).join("")}</div></section>`; }).join("");
+    } else {
+      const byCh = {};
+      rows.forEach((r) => { const g = (byCh[r.ch.id] = byCh[r.ch.id] || { ch: r.ch, lv: {} }); (g.lv[r.lv] = g.lv[r.lv] || { lv: r.lv, range: r.range, keys: [] }).keys.push(...r.keys); });
+      body = Object.values(byCh).map(({ ch, lv }) => { const inner = Object.values(lv).map((r) => { const ks = [...new Set(r.keys)].filter(show); if (!ks.length) return ""; const now = state.level >= r.range[0] && state.level <= r.range[1];
+          return `<div class="glv ${now ? "is-now" : ""}"><div class="glv-k">Nv ${esc(r.lv)}${now ? " <em>tu nivel</em>" : ""}</div><div class="gcards">${ks.map((k) => card(info[k])).join("")}</div></div>`; }).join("");
+        return inner ? `<section class="gsec"><h3 class="bh">${ch.emoji} ${esc(ch.title)} <a class="gsec-link" href="#${ch.id}">ver capítulo →</a></h3>${inner}</section>` : ""; }).join("");
+    }
+    const setList = sets.filter((s) => show(s.k));
+    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Seguimiento</div><h2><span class="ch-e">🎒</span>Mi equipo</h2><p class="ch-sub">Marca «Lo tengo» en las piezas que consigas. Por ranura verás lo mejor que llevas y tu siguiente mejora según tu nivel (${state.level}). Pulsa una zona o PNJ para abrir su ficha o el mapa.</p>
+      <div class="gear-sum"><div class="ring" style="--p:${keys.length ? Math.round(100 * have / keys.length) : 0}"><span>${have}/${keys.length}</span></div>
+        <div class="gear-ctl"><div class="seg" role="group" aria-label="Vista">${[["slot", "Por ranura"], ["ch", "Por capítulo"]].map(([f, l]) => `<button type="button" class="${gearView === f ? "on" : ""}" data-gearv="${f}">${l}</button>`).join("")}</div>
+        <div class="seg" role="group" aria-label="Filtro">${[["all", "Todo"], ["miss", "Me falta"], ["own", "Lo tengo"]].map(([f, l]) => `<button type="button" class="${gearFilter === f ? "on" : ""}" data-gearf="${f}">${l}</button>`).join("")}</div>
+        <div class="src-f" role="group" aria-label="Fuente">${[["all", "🔎 Todas"], ...["q", "d", "c", "p", "b"].map((x) => [x, SRC[x][0] + " " + SRC[x][1]])].map(([f, l]) => `<button type="button" class="${gearSrc === f ? "on" : ""}" data-gears="${f}">${l}</button>`).join("")}</div></div></div></header>
+      ${body || `<p class="empty">No hay piezas con este filtro.</p>`}
+      ${setList.length ? `<section class="gsec"><h3 class="bh">🧥 Conjunto raro de honor (nivel 55+)</h3><div class="gcards">${setList.map((s) => `<div class="gcard ${state.own[s.k] ? "is-own" : ""}"><a class="gcard-main" href="#${s.ch.id}"><span class="gcard-e">${s.e}</span><span><b>${esc(s.es)}</b><small>${esc(s.en)} · ${esc(s.cost)}</small></span></a>${ownBtn(s.k)}</div>`).join("")}</div></section>` : ""}
     </article>`;
     renderNav();
   }
@@ -429,9 +500,9 @@
     const all = CHAPTERS.flatMap(chapterTasks); const d = all.filter((i) => state.done[i]).length; const pct = all.length ? Math.round(100 * d / all.length) : 0;
     const tasks = nextTasks(6);
     const fitCh = CHAPTERS.filter((c) => state.level >= c.lvl[0] && state.level <= c.lvl[1] && c.lvl[1] - c.lvl[0] < 59);
-    const gear = gearRows().filter((r) => state.level >= r.range[0] && state.level <= r.range[1] + 2);
-    const gearKeys = [...new Set(gear.flatMap((r) => r.keys))];
-    const missing = gearKeys.filter((k) => !state.own[k]);
+    const gi = gearIndex(); const plan = slotPlan(gi.info);
+    const nexts = SLOT_ORDER.filter((sl) => plan[sl] && plan[sl].next).map((sl) => ({ sl, it: plan[sl].next }));
+    const gearKeys = nexts.map((n) => n.it.k); const missing = gearKeys;
     const last = CHAPTERS.find((c) => c.id === state.current) || CHAPTERS[0];
     $("#main").innerHTML = `<article class="chapter home">
       <header class="home-head">
@@ -446,8 +517,8 @@
           ${tasks.length ? `<ul class="tasks compact">${tasks.map(({ ch, id, t }) => `<li><label><input type="checkbox" data-task="${id}"><span class="tick" aria-hidden="true"></span><span class="tt">${rich(t)}<a class="from" href="#${ch.id}">${ch.emoji} Cap. ${ch.num}</a></span></label></li>`).join("")}</ul>`
             : `<p class="empty">🎉 No quedan tareas para el nivel ${state.level}. Sube de nivel con ＋ o repasa la guía.</p>`}
           <a class="card-link" href="#${last.id}">Continuar en «${esc(last.title)}» →</a></section>
-        <section class="card"><h3>🎒 Equipo para tu nivel</h3>
-          ${gearKeys.length ? `${missing.length ? `<div class="gcards mini">${missing.slice(0, 6).map((k) => gearCard(k)).join("")}</div>` : `<p class="empty">✓ Tienes todas las piezas recomendadas para el nivel ${state.level}.</p>`}` : `<p class="empty">No hay piezas concretas recomendadas para este nivel.</p>`}
+        <section class="card"><h3>🎒 Tus próximas mejoras</h3>
+          ${nexts.length ? `<div class="gcards mini">${nexts.slice(0, 6).map(({ sl, it }) => gearCard(it.k, it)).join("")}</div>` : `<p class="empty">✓ No te falta ninguna mejora recomendada para el nivel ${state.level}. Marca «Lo tengo» en lo que consigas.</p>`}
           <a class="card-link" href="#equipo">Ver todo mi equipo →</a></section>
         ${goldCard()}
         <section class="card"><h3>📖 Capítulos para tu nivel</h3>
@@ -470,6 +541,7 @@
         else if (b.type === "h" || b.type === "p" || b.type === "callout") add(b.text);
         else if (b.type === "tip") add(b.title + ": " + b.text);
         else if (b.type === "table") b.rows.forEach((r) => add(r.join(" · ")));
+        else if (b.type === "items") b.rows.forEach(([k, lv, src, where]) => E[k] && add(`${E[k].es} · Nv ${lv} · ${where}`));
         else if (b.type === "route" || b.type === "steps" || b.type === "timeline" || b.type === "checkpoints" || b.type === "gear" || b.type === "abilities") (b.rows || b.items).forEach((r) => add(r.filter((x) => typeof x === "string").join(" · ")));
       });
     });
@@ -571,6 +643,9 @@
     if (lv) { setLevel(state.level + +lv.dataset.lvstep); return; }
     const gf = t.closest("[data-gearf]");
     if (gf) { gearFilter = gf.dataset.gearf; renderGear(); return; }
+    const gv = t.closest("[data-gearv]"); if (gv) { gearView = gv.dataset.gearv; renderGear(); return; }
+    const gs = t.closest("[data-gears]"); if (gs) { gearSrc = gs.dataset.gears; renderGear(); return; }
+    const cp = t.closest("[data-cmp-prof]"); if (cp) { $$("[data-cmp-prof]", cp.parentNode).forEach((b) => b.classList.toggle("on", b === cp)); runCompare(); return; }
     const gd = t.closest("[data-goal-del]");
     if (gd) { state.goals = state.goals.filter((g) => g.id !== gd.dataset.goalDel); store.set("goals", state.goals); refreshView(); return; }
     if (t.closest("#goal-add")) { addGoal(); return; }
@@ -604,6 +679,7 @@
     if (ev.target.id === "tl-range") updateTalentSim(+ev.target.value);
     if (ev.target.id === "my-level") setLevel(+ev.target.value || 1, true);
     if (ev.target.id === "q") runSearch(ev.target.value);
+    if (ev.target.closest("[data-cmp]")) runCompare();
   });
   window.addEventListener("hashchange", route);
   document.addEventListener("keydown", (e) => {
