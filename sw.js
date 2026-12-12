@@ -1,6 +1,6 @@
 /* Service worker: la guía funciona sin conexión y se puede instalar como app.
    Archivo generado por tools/build_sw.py — no editar a mano. */
-const VERSION = "6ede559e61";
+const VERSION = "84ee041d92";
 const CACHE = "guia-picaro-" + VERSION;
 const FILES = [
  "./",
@@ -67,6 +67,7 @@ const FILES = [
  "assets/icons/inv_chest_leather_07.jpg",
  "assets/icons/inv_chest_leather_10.jpg",
  "assets/icons/inv_crate_02.jpg",
+ "assets/icons/inv_drink_06.jpg",
  "assets/icons/inv_drink_milk_05.jpg",
  "assets/icons/inv_egg_05.jpg",
  "assets/icons/inv_gauntlets_05.jpg",
@@ -105,6 +106,7 @@ const FILES = [
  "assets/icons/inv_misc_enggizmos_16.jpg",
  "assets/icons/inv_misc_eye_04.jpg",
  "assets/icons/inv_misc_fish_13.jpg",
+ "assets/icons/inv_misc_flower_03.jpg",
  "assets/icons/inv_misc_food_15.jpg",
  "assets/icons/inv_misc_food_64.jpg",
  "assets/icons/inv_misc_gear_03.jpg",
@@ -139,6 +141,8 @@ const FILES = [
  "assets/icons/inv_pants_leather_12.jpg",
  "assets/icons/inv_pants_wolf.jpg",
  "assets/icons/inv_potion_04.jpg",
+ "assets/icons/inv_potion_12.jpg",
+ "assets/icons/inv_potion_19.jpg",
  "assets/icons/inv_potion_32.jpg",
  "assets/icons/inv_potion_36.jpg",
  "assets/icons/inv_potion_54.jpg",

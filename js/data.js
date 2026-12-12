@@ -351,6 +351,21 @@ Object.assign(E, {
   dumplings: { t: "item", en: "Smoked Desert Dumplings", es: "Bolas de masa del desierto ahumadas", e: "🥟", i: "inv_misc_food_64", id: 20452 },
   densestone: { t: "item", en: "Dense Sharpening Stone", es: "Piedra de afilar densa", e: "🪨", i: "inv_stone_sharpeningstone_05", id: 12404 },
 });
+/* Venenos: reactivos, talentos y vendedores */
+Object.assign(E, {
+  imppoisons: { t: "talent", en: "Improved Poisons", es: "Venenos mejorados", e: "🎯", i: "ability_poisons", id: 14113 },
+  dustdecay: { t: "item", en: "Dust of Decay", es: "Polvo de Decadencia", e: "🟤", i: "inv_misc_dust_02", id: 2928 },
+  dustdet: { t: "item", en: "Dust of Deterioration", es: "Polvo de Deterioro", e: "⚫", i: "inv_misc_ammo_gunpowder_01", id: 8924 },
+  essencepain: { t: "item", en: "Essence of Pain", es: "Esencia de dolor", e: "🔴", i: "inv_potion_12", id: 2930 },
+  essenceagony: { t: "item", en: "Essence of Agony", es: "Esencia de agonía", e: "🟣", i: "inv_potion_19", id: 8923 },
+  deathweed: { t: "item", en: "Deathweed", es: "Muerteflor", e: "🥀", i: "inv_misc_flower_03", id: 5173 },
+  emptyvial: { t: "item", en: "Empty Vial", es: "Vial vacío", e: "🫙", i: "inv_drink_06", id: 3371 },
+  leadedvial: { t: "item", en: "Leaded Vial", es: "Vial con plomo", e: "🫙", i: "inv_drink_06", id: 3372 },
+  crystalvial: { t: "item", en: "Crystal Vial", es: "Vial de cristal", e: "🫙", i: "inv_drink_06", id: 8925 },
+  ezekiel: { t: "npc", en: "Ezekiel Graves", es: "Ezekiel Tumbas", role: "Vendedor de venenos · Entrañas", e: "🧪", id: 4585, loc: { z: "undercity", x: 75.4, y: 51.4 } },
+  rekkul: { t: "npc", en: "Rekkul", es: "Rekkul", role: "Vendedor de venenos · Orgrimmar", e: "🧪", id: 3334, loc: { z: "orgrimmar", x: 42.2, y: 49.4 } },
+});
+
 const PLACES = {
   deathknell: ["Camposanto", "Deathknell", "tirisfal"],
   brill:      ["Rémol", "Brill", "tirisfal"],

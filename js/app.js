@@ -148,6 +148,38 @@
     $("#cmp-res").innerHTML = `<div class="cmp-sc"><span>A: <b>${a.sc.toFixed(0)}</b> pts${a.dps ? ` · ${a.dps.toFixed(1)} DPS` : ""}</span><span>B: <b>${b.sc.toFixed(0)}</b> pts${b.dps ? ` · ${b.dps.toFixed(1)} DPS` : ""}</span></div>
       <p class="cmp-v">${best ? `🏆 <b>Mejor: pieza ${best}</b> (${Math.abs(diff).toFixed(0)} pts${pct !== null ? `, un ${pct}% más` : ""}) para ${prof === "pvp" ? "PvP" : "PvE"}.` : "⚖️ Prácticamente iguales: elige por bonificaciones o efectos."}</p>`;
   }
+  const PP_RANKS = { instant: [20, 28, 36, 44, 52, 60], deadly: [30, 38, 46, 54, 60], crippling: [20, 50], mindnumb: [24, 38, 52], wound: [32, 40, 48, 56] };
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  const PP = {
+    sit: [
+      ["lvl", "🌱 Leveo", "instant", "instant", "Daño inmediato en las dos manos: los enemigos mueren antes de que un DoT acumule."],
+      ["pve", "🏰 Mazmorra / banda", "instant", "deadly", "Peleas largas: el {deadly} (+35% en Forever) llega a 5 acumulaciones. En limpieza rápida, {instant} en las dos."],
+      ["bg", "🚩 Campo de batalla", "instant", "crippling", "La secundaria rápida mantiene la ralentización casi siempre."],
+      ["heal", "💚 Contra sanadores", "wound", "crippling", "{wound} reduce cada cura recibida; la ralentización evita que se aleje."],
+      ["fc", "🏃 Perseguir portador", "wound", "crippling", "Lo frenas y le cortas las curas de su grupo."],
+      ["mut", "✂️ Build de Mutilar", "instant", "deadly", "{mutilate} hace +50% contra objetivos envenenados: el {deadly} se queda puesto."],
+    ],
+    cls: [
+      ["war", "⚔️ Guerrero", "instant", "crippling", "No puede limpiar venenos; ralentizado no te alcanza."],
+      ["rog", "🗡️ Pícaro", "instant", "crippling", "Daño rápido y control de distancia si usa Esprintar."],
+      ["mag", "🔥 Mago", "instant", "mindnumb", "Retrasa Polimorfia y Descarga de Escarcha."],
+      ["pri", "✝️ Sacerdote", "wound", "mindnumb", "Corta sus curas y retrasa Miedo. No puede limpiar venenos."],
+      ["dru", "🐻 Druida", "wound", "instant", "Cambiar de forma quita la ralentización; puede limpiar venenos."],
+      ["sha", "⚡ Chamán", "wound", "mindnumb", "Retrasa sus curas. Rompe el Tótem de limpieza de venenos."],
+      ["pal", "🛡️ Paladín", "wound", "crippling", "Limpia venenos y tiene Libertad: el {instant} o {wound} ya han hecho su trabajo."],
+      ["hun", "🏹 Cazador", "instant", "crippling", "Quédate pegado: lejos es donde gana."],
+      ["wlk", "👿 Brujo", "instant", "mindnumb", "Retrasa Miedo y Descarga de las Sombras. Nada de DoT si vas a usar {blind}."],
+    ],
+  };
+  function ppRank(k) { let n = -1; PP_RANKS[k].forEach((lv, i) => { if (state.level >= lv) n = i; }); return n; }
+  function ppHand(label, k) { const en = E[k]; const n = ppRank(k);
+    return `<div class="pp-hand"><small>${label}</small>${en && en.i ? `<img src="${ICON(en.i)}" alt="">` : ""}<div><b>${esc(en ? en.es : k)}${n >= 0 ? " " + ROMAN[n] : ""}</b><span>${n >= 0 ? `Rango ${ROMAN[n]} a tu nivel (${state.level})` : `Disponible desde el nivel ${PP_RANKS[k][0]}`}</span></div></div>`; }
+  function ppResult(kind, id) { const row = PP[kind].find((r) => r[0] === id) || PP.sit[0];
+    const miss = [row[2], row[3]].filter((k) => k !== "instant" && ppRank(k) < 0);
+    return `<div class="pp-hands">${ppHand("Mano principal", row[2])}${ppHand("Mano secundaria", row[3])}</div><p>${rich(row[4])}</p>${miss.length ? `<p class="pp-warn">Aún no tienes ${miss.map((k) => `{${k}}`).join(" ni ")}: usa {instant} mientras tanto.</p>`.replace(/\{([a-z]+)\}/g, (m, k) => chip(k)) : ""}`; }
+  R.poisonpick = () => `<div class="pp" id="pp"><div class="pp-row"><span>Situación</span><div class="pp-btns">${PP.sit.map((r, i) => `<button type="button" data-pp="sit:${r[0]}" class="${i === 0 ? "on" : ""}">${r[1]}</button>`).join("")}</div></div>
+    <div class="pp-row"><span>Rival en PvP</span><div class="pp-btns">${PP.cls.map((r) => `<button type="button" data-pp="cls:${r[0]}">${r[1]}</button>`).join("")}</div></div>
+    <div class="pp-res" id="pp-res" aria-live="polite">${ppResult("sit", "lvl")}</div></div>`;
   R.decision = (b) => `<div class="decision">${b.items.map(([e, title, keys, txt], i) => `<details class="dec" ${i === 0 ? "open" : ""}><summary><span class="dec-e">${e}</span><span class="dec-t">${esc(title)}</span><span class="dec-seq">${keys.map((k) => E[k] && E[k].i ? `<img src="${ICON(E[k].i, "small")}" alt="${esc(E[k].es)}" title="${esc(E[k].es)}">` : "").join('<span class="arr">›</span>')}</span></summary><p>${rich(txt)}</p></details>`).join("")}</div>`;
 
   R.duel = (b) => `<div class="duel"><div class="duel-tabs" role="tablist">${b.classes.map((c, i) => `<button type="button" role="tab" class="duel-tab ${i === 0 ? "on" : ""}" data-duel="${i}" style="--cc:${c.color}">${c.e} ${esc(c.cls)}</button>`).join("")}</div>${b.classes.map((c, i) => `<div class="duel-card ${i === 0 ? "on" : ""}" data-duel-card="${i}" style="--cc:${c.color}"><div class="duel-specs">${esc(c.specs)}</div><div class="duel-threat"><b>⚠️ Amenazas:</b> ${rich(c.threats)}</div><ul>${c.tips.map((t) => `<li>${rich(t)}</li>`).join("")}</ul><div class="duel-win">🏆 <b>Victoria:</b> ${rich(c.win)}</div></div>`).join("")}</div>`;
@@ -645,6 +677,7 @@
     if (gf) { gearFilter = gf.dataset.gearf; renderGear(); return; }
     const gv = t.closest("[data-gearv]"); if (gv) { gearView = gv.dataset.gearv; renderGear(); return; }
     const gs = t.closest("[data-gears]"); if (gs) { gearSrc = gs.dataset.gears; renderGear(); return; }
+    const ppb = t.closest("[data-pp]"); if (ppb) { $$("[data-pp]", ppb.closest(".pp")).forEach((b) => b.classList.toggle("on", b === ppb)); const [kd, id] = ppb.dataset.pp.split(":"); $("#pp-res").innerHTML = ppResult(kd, id); return; }
     const cp = t.closest("[data-cmp-prof]"); if (cp) { $$("[data-cmp-prof]", cp.parentNode).forEach((b) => b.classList.toggle("on", b === cp)); runCompare(); return; }
     const gd = t.closest("[data-goal-del]");
     if (gd) { state.goals = state.goals.filter((g) => g.id !== gd.dataset.goalDel); store.set("goals", state.goals); refreshView(); return; }
