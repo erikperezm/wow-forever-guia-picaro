@@ -1,6 +1,6 @@
 /* Service worker: la guía funciona sin conexión y se puede instalar como app.
    Archivo generado por tools/build_sw.py — no editar a mano. */
-const VERSION = "84ee041d92";
+const VERSION = "fc0feaffd0";
 const CACHE = "guia-picaro-" + VERSION;
 const FILES = [
  "./",
@@ -155,6 +155,10 @@ const FILES = [
  "assets/icons/inv_shoulder_10.jpg",
  "assets/icons/inv_shoulder_24.jpg",
  "assets/icons/inv_stone_02.jpg",
+ "assets/icons/inv_stone_sharpeningstone_01.jpg",
+ "assets/icons/inv_stone_sharpeningstone_02.jpg",
+ "assets/icons/inv_stone_sharpeningstone_03.jpg",
+ "assets/icons/inv_stone_sharpeningstone_04.jpg",
  "assets/icons/inv_stone_sharpeningstone_05.jpg",
  "assets/icons/inv_sword_13.jpg",
  "assets/icons/inv_sword_16.jpg",

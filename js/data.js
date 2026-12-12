@@ -366,6 +366,14 @@ Object.assign(E, {
   rekkul: { t: "npc", en: "Rekkul", es: "Rekkul", role: "Vendedor de venenos · Orgrimmar", e: "🧪", id: 3334, loc: { z: "orgrimmar", x: 42.2, y: 49.4 } },
 });
 
+/* Piedras de afilar */
+Object.assign(E, {
+  roughstone: { t: "item", en: "Rough Sharpening Stone", es: "Piedra de afilar basta", e: "🪨", i: "inv_stone_sharpeningstone_01", id: 2862 },
+  coarsestone: { t: "item", en: "Coarse Sharpening Stone", es: "Piedra de afilar burda", e: "🪨", i: "inv_stone_sharpeningstone_02", id: 2863 },
+  heavystone: { t: "item", en: "Heavy Sharpening Stone", es: "Piedra de afilar pesada", e: "🪨", i: "inv_stone_sharpeningstone_03", id: 2871 },
+  solidstone: { t: "item", en: "Solid Sharpening Stone", es: "Piedra de afilar sólida", e: "🪨", i: "inv_stone_sharpeningstone_04", id: 7964 },
+});
+
 const PLACES = {
   deathknell: ["Camposanto", "Deathknell", "tirisfal"],
   brill:      ["Rémol", "Brill", "tirisfal"],

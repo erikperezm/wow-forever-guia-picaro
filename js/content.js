@@ -429,7 +429,7 @@ const CHAPTERS = [
         ["{deadly}", "30", "Daño periódico acumulable. Rangos 30/38/46/54/60. Malo cuando necesitas {blind}/{gouge} para resetear."],
         ["{wound}", "32", "Reduce sanación recibida. Prioridad contra sanadores. Rangos 40/48/56."],
       ]},
-      { type: "p", text: "Sube rangos en el entrenador; compra viales y materiales al proveedor de pícaros. Reaplica al agotar cargas o cambiar de arma. Forever permite combinar venenos con piedras de afilar y Viento Furioso. Si un enemigo es inmune, cambia el plan, no insistas." },
+      { type: "p", text: "Sube rangos en el entrenador; compra viales y materiales al proveedor de pícaros. Reaplica al agotar cargas o cambiar de arma. En Classic el veneno y la piedra de afilar ocupan el mismo hueco del arma: poner uno quita el otro. El PDF dice que Forever permite combinarlos, pero no lo hemos confirmado; pruébalo en tu cliente (más abajo tienes el apartado de piedras). Si un enemigo es inmune, cambia el plan, no insistas." },
       { type: "callout", text: "Forever ha mejorado los venenos: desde el 4–7/12 el {instant} hace un <b>20% más</b> de daño y el {deadly} un <b>35% más</b>. Y {mutilate} hace un 50% más contra objetivos envenenados. Llevar veneno siempre puesto vale más que en Classic." },
       { type: "h", text: "Ficha de cada veneno" },
       { type: "table", head: ["Veneno", "Qué hace", "Probabilidad por golpe", "Cargas", "Se acumula", "Dura en el objetivo"], rows: [
@@ -527,7 +527,7 @@ const CHAPTERS = [
         ["Druida, chamán, paladín", "Pueden limpiar venenos (hechizo o tótem).", "{vile} te da hasta un 40% de resistir. El {instant} hace su daño al momento: no se puede limpiar."],
         ["Escudo divino, Bloque de hielo", "Inmunes a todo durante unos segundos.", "No gastes energía: reposiciónate y espera."],
         ["Forma de piedra (enano)", "Quita venenos y sangrados.", "Vuelve a cargar cuando termine."],
-        ["Jefes y elementales inmunes a Naturaleza", "Verás «Inmune» en lugar del daño.", "Cambia a {crippling} o a piedra de afilar: no merece la pena seguir gastando venenos."],
+        ["Jefes y elementales inmunes a Naturaleza", "Verás «Inmune» en lugar del daño.", "Todos los venenos son de Naturaleza, también el {crippling}: no les afecta ninguno. Pon una piedra de afilar en las dos armas."],
       ]},
       { type: "tasks", items: [
         "Aprende {poisons} y fabrica tu primer {instant} y {crippling}.",
@@ -537,6 +537,24 @@ const CHAPTERS = [
         "Usa el selector antes de tu primer campo de batalla.",
         "Llega a 300 de {poisons} fabricando lo que usas.",
       ]},
+      { type: "h", text: "Piedras de afilar" },
+      { type: "p", text: "Una piedra de afilar sube el daño de un arma afilada (espada, daga o hacha) durante 30 minutos. Para mazas existe la versión «piedra de peso», con los mismos rangos. No las fabricas tú: se hacen con Herrería, así que cómpralas en la casa de subastas o pídeselas a un herrero. Las de nivel bajo cuestan muy poco." },
+      { type: "table", head: ["Piedra", "Nivel", "Efecto (30 min)", "Cuándo usarla"], rows: [
+        ["{roughstone}", "1", "+2 de daño de arma", "Del 1 al 5, cuando aún no tienes venenos."],
+        ["{coarsestone}", "5", "+3", "Del 5 al 15."],
+        ["{heavystone}", "15", "+4", "Del 15 al 20 en las dos manos. Desde el 20, en la principal si el arma es lenta."],
+        ["{solidstone}", "25", "+6", "Contra enemigos inmunes a Naturaleza y en la principal lenta si te falta oro para venenos."],
+        ["{densestone}", "35", "+8", "La opción barata a partir del 35: PvP en el mundo y enemigos inmunes."],
+        ["{elemstone}", "50", "+2% de probabilidad de crítico", "Bandas y jefes. Cara, pero escala con todo tu equipo."],
+      ]},
+      { type: "table", head: ["Situación", "¿Piedra o veneno?"], rows: [
+        ["Antes del nivel 20", "Piedra en las dos manos: aún no hay venenos y +2/+3/+4 se nota mucho en armas de poco daño."],
+        ["Leveo 20–60", "{instant} en las dos. Como mucho, piedra en una principal muy lenta si vas corto de oro."],
+        ["Enemigos inmunes a Naturaleza", "Piedra en las dos manos: ningún veneno les hace nada."],
+        ["Mazmorra y banda a 60", "Lo normal es {instant} / {deadly}. Con el +20% y +35% de Forever, los venenos suelen rendir más que la piedra; la {elemstone} en la principal es la alternativa si vas a crítico."],
+        ["PvP", "Veneno siempre: la ralentización y la reducción de curas valen más que unos puntos de daño."],
+      ]},
+      { type: "tip", title: "Sin confirmar en Forever", text: "En Classic piedra y veneno no se pueden llevar a la vez en la misma arma. Si en Forever sí se combinan (lo dice el PDF), pon la piedra además del veneno en las dos manos: es daño gratis. Compruébalo aplicando los dos en un arma y mirando si el primero desaparece." },
       { type: "h", text: "{lockpicking} de 1 a 300" },
       { type: "checkpoints", items: [
         ["1–80", "Cofres de entrenamiento de la misión de clase: {p_ambermill} o {p_ratchet}."],
