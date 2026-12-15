@@ -374,6 +374,41 @@ Object.assign(E, {
   solidstone: { t: "item", en: "Solid Sharpening Stone", es: "Piedra de afilar sólida", e: "🪨", i: "inv_stone_sharpeningstone_04", id: 7964 },
 });
 
+/* Collares, capas, anillos y abalorios */
+Object.assign(E, {
+  scoutmed28: { t: "item", en: "Scout's Medallion", es: "Medallón de explorador", e: "💍", i: "inv_jewelry_necklace_14", id: 19537 },
+  scoutmed38: { t: "item", en: "Scout's Medallion", es: "Medallón de explorador", e: "💍", i: "inv_jewelry_necklace_14", id: 19536 },
+  scoutmed48: { t: "item", en: "Scout's Medallion", es: "Medallón de explorador", e: "💍", i: "inv_jewelry_necklace_14", id: 19535 },
+  shadowshard: { t: "item", en: "Zealous Shadowshard Pendant", es: "Colgante de fragmento oscuro de Entusiasta", e: "💍", i: "inv_jewelry_necklace_06", id: 17772 },
+  wovenivy: { t: "item", en: "Woven Ivy Necklace", es: "Collar de tejido de hiedra", e: "💍", i: "inv_misc_herb_15", id: 19159 },
+  fordring: { t: "item", en: "Mark of Fordring", es: "Marca de Fordring", e: "💍", i: "inv_jewelry_talisman_07", id: 15411 },
+  imperialjewel: { t: "item", en: "Imperial Jewel", es: "Joya imperial", e: "💍", i: "inv_misc_gem_sapphire_01", id: 11933 },
+  martyr: { t: "item", en: "Will of the Martyr", es: "Voluntad del Mártir", e: "💍", i: "inv_jewelry_talisman_07", id: 17044 },
+  evileye: { t: "item", en: "Evil Eye Pendant", es: "Colgante de ojo malvado", e: "💍", i: "inv_misc_eye_01", id: 18381 },
+  celerity: { t: "item", en: "Pendant of Celerity", es: "Colgante de Celeridad", e: "💍", i: "inv_jewelry_necklace_04", id: 22340 },
+  ogremight: { t: "item", en: "Beads of Ogre Might", es: "Cuentas de Poderío de ogro", e: "💍", i: "inv_jewelry_amulet_05", id: 22150 },
+  eskcollar: { t: "item", en: "Eskhandar's Collar", es: "Collar de Eskhandar", e: "💍", i: "inv_belt_12", id: 18205 },
+  darkhood: { t: "item", en: "Dark Hooded Cape", es: "Manteo con caperuza oscuro", e: "💍", i: "inv_misc_cape_04", id: 5257 },
+  blackveil: { t: "item", en: "Blackveil Cape", es: "Manteo de velo negro", e: "💍", i: "inv_misc_cape_18", id: 11626 },
+  stoneskin: { t: "item", en: "Stoneskin Gargoyle Cape", es: "Manto de gárgola Piel de piedra", e: "💍", i: "inv_misc_cape_19", id: 13397 },
+  shadowprowler: { t: "item", en: "Shadow Prowler's Cloak", es: "Capa de merodeador de las Sombras", e: "💍", i: "inv_misc_cape_20", id: 22269 },
+  revanchion: { t: "item", en: "Cloak of Revanchion", es: "Capa de Revanchion", e: "💍", i: "inv_misc_cape_02", id: 23127 },
+  blackbaron: { t: "item", en: "Cape of the Black Baron", es: "Manteo del Barón negro", e: "💍", i: "inv_misc_cape_20", id: 13340 },
+  deathguard: { t: "item", en: "Deathguard's Cloak", es: "Capa de Guardia de la Muerte", e: "💍", i: "inv_misc_cape_02", id: 20068 },
+  legband28: { t: "item", en: "Legionnaire's Band", es: "Sortija de legionario", e: "💍", i: "inv_jewelry_ring_21", id: 19513 },
+  ironspine: { t: "item", en: "Ironspine's Eye", es: "Ojo de Dorsacerado", e: "💍", i: "inv_jewelry_ring_04", id: 7686 },
+  kern: { t: "item", en: "Mark of Kern", es: "Marca de Kern", e: "💍", i: "inv_jewelry_ring_15", id: 2262 },
+  legband38: { t: "item", en: "Legionnaire's Band", es: "Sortija de legionario", e: "💍", i: "inv_jewelry_ring_21", id: 19512 },
+  whitebone: { t: "item", en: "White Bone Band", es: "Sortija de hueso blanca", e: "💍", i: "inv_misc_bone_05", id: 11862 },
+  blackstone: { t: "item", en: "Blackstone Ring", es: "Anillo de piedra negra", e: "💍", i: "inv_jewelry_ring_17", id: 17713 },
+  legband48: { t: "item", en: "Legionnaire's Band", es: "Sortija de legionario", e: "💍", i: "inv_jewelry_ring_21", id: 19511 },
+  magmaband: { t: "item", en: "Magma Forged Band", es: "Sortija forjada de magma", e: "💍", i: "inv_jewelry_ring_04", id: 22255 },
+  painweaver: { t: "item", en: "Painweaver Band", es: "Sortija tejedaño", e: "💍", i: "inv_jewelry_ring_18", id: 13098 },
+  legband58: { t: "item", en: "Legionnaire's Band", es: "Sortija de legionario", e: "💍", i: "inv_jewelry_ring_21", id: 19510 },
+  guardrune: { t: "item", en: "Rune of the Guard Captain", es: "Runa del Capitán guardia", e: "💍", i: "inv_misc_rune_07", id: 19120 },
+  royalseal: { t: "item", en: "Royal Seal of Eldre'Thalas", es: "Lacre real de Eldre'Thalas", e: "💍", i: "inv_jewelry_talisman_10", id: 18465 },
+});
+
 const PLACES = {
   deathknell: ["Camposanto", "Deathknell", "tirisfal"],
   brill:      ["Rémol", "Brill", "tirisfal"],

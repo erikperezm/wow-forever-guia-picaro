@@ -9,7 +9,7 @@
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem("wfr:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); if (["done", "level", "own", "gold", "goals"].includes(k)) markSaved(); } catch { markSaved(true); } },
+    set(k, v) { try { localStorage.setItem("wfr:" + k, JSON.stringify(v)); if (["done", "level", "own", "gold", "goals", "eq"].includes(k)) markSaved(); } catch { markSaved(true); } },
   };
   // Pide al navegador que no borre estos datos por falta de espacio.
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
@@ -124,7 +124,7 @@
     const hit = SLOT_RX.find(([w]) => tt.includes(" " + w + " "));
     return (slotCache[k] = hit ? hit[1] : (k.startsWith("set_") ? "Otros" : "Otros"));
   }
-  const SRC = { q: ["📜", "Misión"], d: ["🏰", "Mazmorra"], c: ["🧵", "Fabricado por ti"], p: ["🚩", "Honor / reputación"], b: ["🐉", "Banda"], v: ["🪙", "Vendedor"], con: ["🧪", "Consumible"], g: ["📖", "Guía"] };
+  const SRC = { q: ["📜", "Misión"], d: ["🏰", "Mazmorra"], c: ["🧵", "Fabricado por ti"], p: ["🚩", "Honor / reputación"], b: ["🐉", "Banda"], v: ["🪙", "Vendedor"], con: ["🧪", "Consumible"], g: ["📖", "Guía"], w: ["🌍", "Botín en el mundo"] };
   const srcTag = (s) => `<span class="src src-${s}">${SRC[s][0]} ${SRC[s][1]}</span>`;
   R.items = (b) => `<div class="items">${b.rows.map(([k, lv, src, where]) => { const en = E[k]; if (!en) return chip(k); const sl = src === "con" ? "Consumible" : slotOf(k);
     return `<div class="it ${state.own[k] ? "is-own" : ""}"><button type="button" class="it-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}${en.u ? '<sup class="chip-u">*</sup>' : ""}</b><small>${esc(en.en)}</small></span></button>
@@ -346,7 +346,7 @@
 
   /* ---------- Copia de seguridad del progreso ---------- */
   const SAVE_VER = 1;
-  function snapshot() { return { v: SAVE_VER, app: "wfr-picaro", at: new Date().toISOString(), done: state.done, level: state.level, current: state.current, own: state.own, gold: state.gold, goals: state.goals }; }
+  function snapshot() { return { v: SAVE_VER, app: "wfr-picaro", at: new Date().toISOString(), done: state.done, level: state.level, current: state.current, own: state.own, gold: state.gold, goals: state.goals, eq: state.eq, eqprof: state.eqprof }; }
   const b64enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const b64dec = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
   function validSave(o) { return o && typeof o === "object" && o.done && typeof o.done === "object"; }
@@ -356,6 +356,8 @@
     if (o.level) { state.level = Math.min(60, Math.max(1, +o.level || 1)); store.set("level", state.level); $("#my-level").value = state.level; }
     if (o.current && CHAPTERS.some((c) => c.id === o.current)) { state.current = o.current; store.set("current", o.current); }
     if (o.own && typeof o.own === "object") { state.own = Object.fromEntries(Object.keys(o.own).map((k) => [k, 1])); store.set("own", state.own); }
+    if (o.eq && typeof o.eq === "object") { state.eq = Object.fromEntries(Object.entries(o.eq).filter(([k, v]) => +k >= 1 && +k <= 19 && +v > 0).map(([k, v]) => [k, +v])); store.set("eq", state.eq); }
+    if (o.eqprof === "pve" || o.eqprof === "pvp") { state.eqprof = o.eqprof; store.set("eqprof", o.eqprof); }
     if ("gold" in o) { state.gold = o.gold === null ? null : Math.max(0, +o.gold || 0); store.set("gold", state.gold); }
     if (Array.isArray(o.goals)) { state.goals = o.goals.filter((g) => g && g.id && g.name).map((g) => ({ id: String(g.id), name: String(g.name).slice(0, 80), lvl: g.lvl ? +g.lvl : null, cost: g.cost === null || g.cost === undefined ? null : +g.cost, note: g.note ? String(g.note).slice(0, 200) : "", done: !!g.done })); store.set("goals", state.goals); }
   }
@@ -462,6 +464,147 @@
     }
     return plan;
   }
+  /* ---------- Ficha de personaje (equipo puesto) ---------- */
+  const DOLL = [
+    [1, "Cabeza", "⛑️", "L"], [2, "Cuello", "📿", "L"], [3, "Hombros", "💪", "L"], [15, "Espalda", "🧣", "L"], [5, "Pecho", "🧥", "L"], [4, "Camisa", "👕", "L"], [19, "Tabardo", "🏳️", "L"], [9, "Muñecas", "🦾", "L"],
+    [10, "Manos", "🧤", "R"], [6, "Cintura", "🥋", "R"], [7, "Piernas", "👖", "R"], [8, "Pies", "🥾", "R"], [11, "Anillos", "💍", "R"], [12, "Anillos", "💍", "R"], [13, "Abalorios", "🔮", "R"], [14, "Abalorios", "🔮", "R"],
+    [16, "Armas", "🗡️", "B"], [17, "Armas", "🔪", "B"], [18, "A distancia", "🏹", "B"],
+  ];
+  const DOLL_NAME = { 1: "Cabeza", 2: "Cuello", 3: "Hombros", 4: "Camisa", 5: "Pecho", 6: "Cintura", 7: "Piernas", 8: "Pies", 9: "Muñecas", 10: "Manos", 11: "Anillo 1", 12: "Anillo 2", 13: "Abalorio 1", 14: "Abalorio 2", 15: "Espalda", 16: "Mano principal", 17: "Mano secundaria", 18: "A distancia", 19: "Tabardo" };
+  state.eq = store.get("eq", {}); state.eqc = store.get("eqc", {}); state.eqprof = store.get("eqprof", "pve");
+  const ID2K = {}; Object.keys(E).forEach((k) => { if (E[k].t === "item" && E[k].id && typeof TT !== "undefined" && TT[k]) ID2K[E[k].id] = k; });
+  function ttText(h) { return " " + String(h).replace(/<!--[\s\S]*?-->/g, "").replace(/<br\s*\/?>/g, " · ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ") + " "; }
+  function parseItem(h) {
+    let t = ttText(h); const cut = t.search(/\(\d\) Conjunto/); if (cut > 0) t = t.slice(0, cut);
+    const n = (re) => { let s = 0; for (const m of t.matchAll(re)) s += +m[1]; return s; };
+    const st = { agi: n(/\+(\d+) agilidad/gi), str: n(/\+(\d+) fuerza/gi), sta: n(/\+(\d+) aguante/gi), ap: n(/\+(\d+) p\. de poder de ataque(?! a distancia)/gi),
+      crit: n(/golpe cr[ií]tico en (?:un )?(\d+)\s?%/gi), hit: n(/(?:golpear|alcanzar el objetivo) en (?:un )?(\d+)\s?%/gi) };
+    const dm = t.match(/(\d+) - (\d+) Da[ñn]o/); const sp = t.match(/Velocidad (\d+[.,]\d+)/);
+    if (dm && sp) { st.min = +dm[1]; st.max = +dm[2]; st.spd = parseFloat(sp[1].replace(",", ".")); }
+    const sl = SLOT_RX.find(([w]) => t.includes(" " + w + " "));
+    const rl = (t.match(/Necesitas ser de nivel (\d+)/) || [])[1];
+    const arm = (t.match(/ (Tela|Cuero|Malla|Placas) /) || [])[1] || ""; const il = +((t.match(/Nivel de objeto (\d+)/) || [])[1] || 0);
+    return { st, sl: sl ? sl[0] : "", cat: sl ? sl[1] : "Otros", rl: rl ? +rl : 0, il, arm };
+  }
+  function itemScore(it, prof) {
+    const W = CMP_W[prof || state.eqprof] || CMP_W.pve; const s = (it && it.st) || {}; const dps = s.spd ? (s.min + s.max) / 2 / s.spd : 0;
+    return (s.agi || 0) * W.agi + (s.str || 0) * W.str + (s.ap || 0) * W.ap + (s.sta || 0) * W.sta + (s.crit || 0) * W.crit + (s.hit || 0) * W.hit + dps * W.dps;
+  }
+  const guideCache = {};
+  function guideItem(k) { if (guideCache[k]) return guideCache[k]; const en = E[k]; return (guideCache[k] = { k, id: en.id, n: en.es, i: en.i, q: TT[k] ? TT[k].q : 1, local: true, ...parseItem(TT[k] ? TT[k].h : "") }); }
+  function eqItem(slot) {
+    const id = state.eq[slot]; if (!id) return null; const k = ID2K[id]; if (k) return guideItem(k);
+    const c = state.eqc[id]; return c ? { id, ...c } : { id, n: "Cargando… (#" + id + ")", pending: true, st: {}, cat: "", rl: 1 };
+  }
+  const iconSrc = (it) => (it.local ? ICON(it.i) : it.i ? `https://wow.zamimg.com/images/wow/icons/large/${it.i}.jpg` : "");
+  const fetching = {}; const tried = new Set();
+  function fetchItem(id) {
+    if (ID2K[id] || state.eqc[id]) return Promise.resolve(true);
+    if (fetching[id]) return fetching[id]; tried.add(id);
+    return (fetching[id] = fetch(`https://nether.wowhead.com/tooltip/item/${id}?dataEnv=4&locale=6`).then((r) => r.json()).then((j) => {
+      if (!j || !j.tooltip) { state.eqc[id] = { n: "Objeto #" + id + " (no está en Wowhead Classic)", unk: true, st: {}, cat: "", rl: 1 }; store.set("eqc", state.eqc); return false; }
+      state.eqc[id] = { n: j.name, i: j.icon, q: j.quality, ...parseItem(j.tooltip) }; store.set("eqc", state.eqc); return true;
+    }).catch(() => false).finally(() => { delete fetching[id]; }));
+  }
+  let GI = null; const gi = () => GI || (GI = gearIndex());
+  function slotCands(slot) {
+    const d = DOLL.find((x) => x[0] === slot); if (!d || slot === 4 || slot === 19) return [];
+    const other = { 11: 12, 12: 11, 13: 14, 14: 13 }[slot];
+    return Object.values(gi().info).filter((r) => E[r.k].id && TT[r.k] && slotOf(r.k) === d[1]).map((r) => { const g = guideItem(r.k); return { ...g, rl: g.rl || (r.range[0] > 1 ? r.range[0] : 0) || Math.min(60, Math.max(1, (g.il || 6) - 5)), row: r }; }).filter((it) => {
+      if (slot === 16 && it.sl === "Mano secundaria") return false;
+      if (slot === 17 && (it.sl === "Mano principal" || it.sl === "Dos manos")) return false;
+      if (other && state.eq[other] === it.id) return false;
+      return true;
+    });
+  }
+  function slotAdvice(slot) {
+    const cur = eqItem(slot); const wrong = !!cur && (cur.arm === "Malla" || cur.arm === "Placas" || cur.rl > state.level); const curSc = cur && !cur.pending && !wrong ? itemScore(cur) : 0;
+    const all = slotCands(slot).filter((it) => !cur || it.id !== cur.id).map((it) => ({ it, sc: itemScore(it) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+    const better = (x) => x.sc > curSc * 1.05 + 0.5;
+    const best = all.find((x) => x.it.rl <= state.level && better(x)) || null;
+    const soon = all.find((x) => x.it.rl > state.level && x.it.rl <= state.level + 3 && better(x) && (!best || x.sc > best.sc)) || null;
+    const gain = best ? (curSc > 0 ? Math.round((100 * (best.sc - curSc)) / curSc) : null) : 0;
+    const lv = slot === 4 || slot === 19 ? "none" : wrong ? "bad" : !cur ? (best ? "bad" : "none") : !best ? "ok" : gain === null || gain > 30 ? "bad" : gain > 8 ? "mid" : "ok";
+    return { cur, curSc, best, soon, gain, lv, wrong };
+  }
+  function dollSlot(d) {
+    const [slot, , emo] = d; const a = slotAdvice(slot); const it = a.cur;
+    const img = it && it.i ? `<img src="${iconSrc(it)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="ds-e">${emo}</span>`;
+    const badge = a.wrong ? "⚠️" : a.best ? (a.gain === null ? "⬆" : "+" + a.gain + "%") : it && a.lv === "ok" ? "✓" : "";
+    return `<button type="button" class="dslot lv-${a.lv}" data-dslot="${slot}"><span class="ds-i q${(it && it.q) || 0}">${img}</span><span class="ds-t"><small>${esc(DOLL_NAME[slot])}</small><b class="q${(it && it.q) || 0}">${it ? esc(it.n) : "Vacío"}</b>${a.best ? `<em>⬆ ${esc(a.best.it.n)}</em>` : a.soon ? `<em class="soon">⏳ ${esc(a.soon.it.n)} (nv ${a.soon.it.rl})</em>` : ""}</span>${badge ? `<i class="ds-b">${badge}</i>` : ""}</button>`;
+  }
+  function dollTop(n) {
+    return DOLL.map((d) => ({ d, a: slotAdvice(d[0]) })).filter((x) => x.a.best)
+      .sort((x, y) => (y.a.gain === null ? 999 : y.a.gain) - (x.a.gain === null ? 999 : x.a.gain)).slice(0, n);
+  }
+  const topList = (top) => `<ol class="doll-top-l">${top.map(({ d, a }) => `<li><button type="button" data-dslot="${d[0]}"><img src="${ICON(a.best.it.i)}" alt=""><span><small>${esc(DOLL_NAME[d[0]])}</small><b>${esc(a.best.it.n)}</b></span><em>${a.gain === null ? "vacía" : "+" + a.gain + "%"}</em></button></li>`).join("")}</ol>`;
+  function renderDoll() {
+    const n = Object.values(state.eq).filter(Boolean).length; const top = dollTop(3);
+    const total = DOLL.reduce((s, d) => { const it = eqItem(d[0]); return s + (it && !it.pending ? itemScore(it) : 0); }, 0);
+    const col = (side) => DOLL.filter((d) => d[3] === side).map(dollSlot).join("");
+    return `<section class="doll-wrap"><h3 class="bh">🧍 Mi personaje <small class="slot-sum">Nivel ${state.level} · ${n} piezas puestas · pulsa una ranura para cambiarla</small></h3>
+      <div class="doll"><div class="doll-col L">${col("L")}</div>
+      <div class="doll-mid">
+        <div class="seg" role="group" aria-label="Perfil">${[["pve", "PvE"], ["pvp", "PvP"]].map(([v, l]) => `<button type="button" data-eqprof="${v}" class="${state.eqprof === v ? "on" : ""}">${l}</button>`).join("")}</div>
+        <div class="doll-score"><small>Puntuación del equipo (${state.eqprof === "pvp" ? "PvP" : "PvE"})</small><b>${Math.round(total)}</b></div>
+        <div class="doll-top"><h4>🎯 Mejoras más urgentes</h4>${top.length ? topList(top) : `<p class="empty">${n ? `✓ Nada urgente con las piezas de la guía para el nivel ${state.level}.` : "Importa tu equipo del juego o pulsa una ranura."}</p>`}</div>
+        <div class="doll-act"><button type="button" class="primary" data-doll="import">📥 Importar desde el juego</button>${n ? `<button type="button" data-doll="clear" class="link-btn">vaciar ficha</button>` : ""}</div>
+        <p class="doll-leg"><span><i class="lv-ok"></i>bien</span><span><i class="lv-mid"></i>mejorable</span><span><i class="lv-bad"></i>urgente</span></p>
+      </div>
+      <div class="doll-col R">${col("R")}</div>
+      <div class="doll-bot">${col("B")}</div></div>
+      <p class="doll-note">Las mejoras salen de las piezas de esta guía y se puntúan con los pesos del comparador (agilidad, poder de ataque, crítico, golpe y DPS del arma). Efectos especiales y bonus de conjunto no cuentan: si dudas, mira la ficha.</p></section>`;
+  }
+  function itemStats(it) {
+    const s = it.st || {}; const p = [];
+    if (s.min) p.push(`${s.min}–${s.max} daño · vel. ${s.spd.toFixed(2)} · ${((s.min + s.max) / 2 / s.spd).toFixed(1)} DPS`);
+    [["agi", "agilidad"], ["str", "fuerza"], ["sta", "aguante"], ["ap", "p. de ataque"]].forEach(([k, l]) => s[k] && p.push(`+${s[k]} ${l}`));
+    if (s.crit) p.push(`+${s.crit}% crítico`); if (s.hit) p.push(`+${s.hit}% golpe`);
+    return p.join(" · ") || "Sin estadísticas útiles para pícaro";
+  }
+  function openSlot(slot) {
+    const a = slotAdvice(slot); const it = a.cur;
+    const list = slotCands(slot).map((c) => ({ c, sc: itemScore(c) })).sort((x, y) => x.c.rl - y.c.rl || y.sc - x.sc);
+    const bad = it && (it.arm === "Malla" || it.arm === "Placas");
+    $("#dlg-body").innerHTML = `<div class="dsl"><h3>${esc(DOLL_NAME[slot])}</h3>
+      ${it ? `<div class="dsl-cur">${it.i ? `<img src="${iconSrc(it)}" alt="">` : ""}<div><b class="q${it.q || 0}">${esc(it.n)}</b><small>${esc(itemStats(it))}${it.rl > 1 ? ` · nivel ${it.rl}` : ""} · ${Math.round(a.curSc)} pts</small>${bad ? `<small class="warn">⚠️ Un pícaro no puede llevar ${it.arm.toLowerCase()}.</small>` : ""}${it.rl > state.level ? `<small class="warn">⚠️ Necesitas nivel ${it.rl} para llevarla.</small>` : ""}
+        <div class="dsl-btns">${it.id ? `<a href="https://www.wowhead.com/classic/es/item=${it.id}" target="_blank" rel="noopener">Ver en Wowhead ↗</a>` : ""}<button type="button" class="link-btn" data-unequip="${slot}">Quitar de la ficha</button></div></div></div>` : `<p class="empty">Ranura vacía.</p>`}
+      ${a.best ? `<div class="dsl-next">⬆ <b>Siguiente mejora:</b> ${chip(a.best.it.k)}${a.gain === null ? "" : ` <b>+${a.gain}%</b>`}<div>${rich(a.best.it.row.txt || "")}</div></div>` : it && slot !== 4 && slot !== 19 ? `<div class="dsl-next ok">✓ No hay nada mejor en la guía para el nivel ${state.level}.</div>` : ""}
+      ${a.soon ? `<div class="dsl-next soon">⏳ <b>Pronto (nivel ${a.soon.it.rl}):</b> ${chip(a.soon.it.k)}<div>${rich(a.soon.it.row.txt || "")}</div></div>` : ""}
+      <label class="dsl-in">Pega un enlace o el número de Wowhead<span><input id="dsl-id" placeholder="wowhead.com/classic/item=13340 o 13340" autocomplete="off"><button type="button" class="small-btn" data-eqid="${slot}">Poner</button></span></label>
+      ${list.length ? `<h4>Piezas de la guía para esta ranura</h4><ul class="dsl-list">${list.map(({ c, sc }) => `<li class="${c.rl > state.level ? "later" : ""} ${it && it.id === c.id ? "on" : ""}"><button type="button" data-eqput="${slot}:${c.id}"><img src="${ICON(c.i)}" alt=""><span><b>${esc(c.n)}</b><small>Nv ${c.rl} · ${Math.round(sc)} pts · ${SRC[c.row.src][0]} ${SRC[c.row.src][1]}</small></span></button></li>`).join("")}</ul>` : ""}
+    </div>`;
+    const d = $("#dlg"); if (!d.open) d.showModal();
+  }
+  const EQ_MACRO = `/run local t={}for i=1,18 do t[i]=GetInventoryItemID("player",i)or 0 end local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(420,30)e:SetPoint("CENTER")e:SetText("WFR:"..table.concat(t,","))e:SetScript("OnEscapePressed",e.Hide)`;
+  function openImport() {
+    $("#dlg-body").innerHTML = `<div class="bk"><h3>📥 Importar tu equipo del juego</h3>
+      <p>1. En el juego escribe <b>/macro</b>, pulsa «Nueva», ponle un nombre y pega esto:</p>
+      ${R.macro({ code: EQ_MACRO, text: "2. Arrastra la macro a la barra y púlsala. Aparece un cuadro en el centro con un texto que empieza por <b>WFR:</b>. Pulsa dentro, <b>Ctrl+A</b> y <b>Ctrl+C</b>. Escape lo cierra." })}
+      <p>3. Pega aquí el texto:</p><textarea id="imp-eq" rows="3" placeholder="WFR:12345,0,6789,…"></textarea>
+      <div class="bk-btns"><button type="button" class="primary" data-doll="doimport">Importar</button></div>
+      <p class="doll-note">Los datos de cada pieza se piden a Wowhead (necesita internet). Si alguna es exclusiva de Forever y no aparece, cámbiala a mano en su ranura.</p></div>`;
+    const d = $("#dlg"); if (!d.open) d.showModal();
+  }
+  async function doImport(txt) {
+    const nums = (String(txt).replace(/^[\s\S]*?WFR:/i, "").match(/\d+/g) || []).map(Number).slice(0, 19);
+    if (nums.length < 10) { toast("⚠️ No lo reconozco: debe empezar por WFR: y llevar 18 números"); return; }
+    const eq = {}; nums.forEach((id, i) => { if (id > 0) eq[i + 1] = id; });
+    state.eq = eq; store.set("eq", eq); $("#dlg").close(); toast("⏳ Cargando tus piezas desde Wowhead…");
+    if (state.view !== "gear") location.hash = "equipo"; else refreshView();
+    const ok = await Promise.all(Object.values(eq).map(fetchItem)); refreshView();
+    const bad = ok.filter((x) => !x).length; toast(bad ? `⚠️ ${bad} piezas sin datos de Wowhead` : `✅ Equipo importado: ${Object.keys(eq).length} piezas`);
+  }
+  async function putItem(slot, id) {
+    state.eq[slot] = id; store.set("eq", state.eq);
+    const k = ID2K[id]; if (k && !state.own[k]) { state.own[k] = 1; store.set("own", state.own); }
+    const ok = await fetchItem(id); if (!ok && !ID2K[id] && !state.eqc[id]) toast("⚠️ Sin conexión con Wowhead: se cargará más tarde");
+    refreshView(); if ($("#dlg").open) openSlot(slot);
+  }
+  function fetchMissingEq() {
+    const miss = Object.values(state.eq).filter((id) => id && !ID2K[id] && !state.eqc[id] && !tried.has(id));
+    if (miss.length) Promise.all(miss.map(fetchItem)).then(() => { if (state.view === "gear" || state.view === "home") refreshView(); });
+  }
   function renderGear() {
     state.view = "gear";
     const { rows, info } = gearIndex(); const sets = setRows();
@@ -488,10 +631,12 @@
         <div class="gear-ctl"><div class="seg" role="group" aria-label="Vista">${[["slot", "Por ranura"], ["ch", "Por capítulo"]].map(([f, l]) => `<button type="button" class="${gearView === f ? "on" : ""}" data-gearv="${f}">${l}</button>`).join("")}</div>
         <div class="seg" role="group" aria-label="Filtro">${[["all", "Todo"], ["miss", "Me falta"], ["own", "Lo tengo"]].map(([f, l]) => `<button type="button" class="${gearFilter === f ? "on" : ""}" data-gearf="${f}">${l}</button>`).join("")}</div>
         <div class="src-f" role="group" aria-label="Fuente">${[["all", "🔎 Todas"], ...["q", "d", "c", "p", "b"].map((x) => [x, SRC[x][0] + " " + SRC[x][1]])].map(([f, l]) => `<button type="button" class="${gearSrc === f ? "on" : ""}" data-gears="${f}">${l}</button>`).join("")}</div></div></div></header>
+      ${renderDoll()}
+      <h3 class="bh gear-list-h">📋 Todas las piezas de la guía</h3>
       ${body || `<p class="empty">No hay piezas con este filtro.</p>`}
       ${setList.length ? `<section class="gsec"><h3 class="bh">🧥 Conjunto raro de honor (nivel 55+)</h3><div class="gcards">${setList.map((s) => `<div class="gcard ${state.own[s.k] ? "is-own" : ""}"><a class="gcard-main" href="#${s.ch.id}"><span class="gcard-e">${s.e}</span><span><b>${esc(s.es)}</b><small>${esc(s.en)} · ${esc(s.cost)}</small></span></a>${ownBtn(s.k)}</div>`).join("")}</div></section>` : ""}
     </article>`;
-    renderNav();
+    renderNav(); fetchMissingEq();
   }
 
   /* ---------- Oro ---------- */
@@ -550,8 +695,9 @@
             : `<p class="empty">🎉 No quedan tareas para el nivel ${state.level}. Sube de nivel con ＋ o repasa la guía.</p>`}
           <a class="card-link" href="#${last.id}">Continuar en «${esc(last.title)}» →</a></section>
         <section class="card"><h3>🎒 Tus próximas mejoras</h3>
-          ${nexts.length ? `<div class="gcards mini">${nexts.slice(0, 6).map(({ sl, it }) => gearCard(it.k, it)).join("")}</div>` : `<p class="empty">✓ No te falta ninguna mejora recomendada para el nivel ${state.level}. Marca «Lo tengo» en lo que consigas.</p>`}
-          <a class="card-link" href="#equipo">Ver todo mi equipo →</a></section>
+          ${Object.keys(state.eq).length ? (() => { const top = dollTop(3); return top.length ? `<p class="card-sub">Según lo que llevas puesto:</p>${topList(top)}` : `<p class="empty">✓ Tu equipo puesto está bien para el nivel ${state.level}.</p>`; })() : `<p class="card-sub">Importa tu equipo en <a href="#equipo">🎒 Equipo</a> para que la guía sepa lo que llevas.</p>`}
+          ${Object.keys(state.eq).length ? "" : nexts.length ? `<div class="gcards mini">${nexts.slice(0, 6).map(({ sl, it }) => gearCard(it.k, it)).join("")}</div>` : `<p class="empty">✓ No te falta ninguna mejora recomendada para el nivel ${state.level}. Marca «Lo tengo» en lo que consigas.</p>`}
+          <a class="card-link" href="#equipo">Ver mi personaje →</a></section>
         ${goldCard()}
         <section class="card"><h3>📖 Capítulos para tu nivel</h3>
           <div class="ch-list">${(fitCh.length ? fitCh : CHAPTERS.slice(0, 4)).map((c) => { const p = chapterPct(c); return `<a href="#${c.id}" class="ch-pill"><span>${c.emoji}</span><span>${esc(c.title)}<small>Cap. ${c.num} · nv ${c.lvl[0]}–${c.lvl[1]}</small></span>${p !== null ? `<em class="nav-pct" style="--p:${p}">${p === 100 ? "✓" : p + "%"}</em>` : ""}</a>`; }).join("")}</div>
@@ -677,6 +823,16 @@
     if (gf) { gearFilter = gf.dataset.gearf; renderGear(); return; }
     const gv = t.closest("[data-gearv]"); if (gv) { gearView = gv.dataset.gearv; renderGear(); return; }
     const gs = t.closest("[data-gears]"); if (gs) { gearSrc = gs.dataset.gears; renderGear(); return; }
+    const dsl = t.closest("[data-dslot]"); if (dsl) { openSlot(+dsl.dataset.dslot); return; }
+    const eqp = t.closest("[data-eqprof]"); if (eqp) { state.eqprof = eqp.dataset.eqprof; store.set("eqprof", state.eqprof); refreshView(); return; }
+    const dl = t.closest("[data-doll]"); if (dl) { const a = dl.dataset.doll;
+      if (a === "import") openImport();
+      if (a === "doimport") doImport($("#imp-eq").value);
+      if (a === "clear" && confirm("¿Vaciar la ficha de personaje? Tus casillas «Lo tengo» se quedan como están.")) { state.eq = {}; store.set("eq", {}); refreshView(); }
+      return; }
+    const ueq = t.closest("[data-unequip]"); if (ueq) { delete state.eq[ueq.dataset.unequip]; store.set("eq", state.eq); refreshView(); openSlot(+ueq.dataset.unequip); return; }
+    const eput = t.closest("[data-eqput]"); if (eput) { const [sl, id] = eput.dataset.eqput.split(":").map(Number); putItem(sl, id); return; }
+    const eid = t.closest("[data-eqid]"); if (eid) { const v = $("#dsl-id").value; const m = v.match(/item[=:](\d+)/) || v.trim().match(/^(\d+)$/); if (!m) { toast("⚠️ Pega un enlace de Wowhead o solo el número del objeto"); return; } putItem(+eid.dataset.eqid, +m[1]); return; }
     const ppb = t.closest("[data-pp]"); if (ppb) { $$("[data-pp]", ppb.closest(".pp")).forEach((b) => b.classList.toggle("on", b === ppb)); const [kd, id] = ppb.dataset.pp.split(":"); $("#pp-res").innerHTML = ppResult(kd, id); return; }
     const cp = t.closest("[data-cmp-prof]"); if (cp) { $$("[data-cmp-prof]", cp.parentNode).forEach((b) => b.classList.toggle("on", b === cp)); runCompare(); return; }
     const gd = t.closest("[data-goal-del]");
