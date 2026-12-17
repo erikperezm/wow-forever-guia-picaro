@@ -128,7 +128,7 @@
   const srcTag = (s) => `<span class="src src-${s}">${SRC[s][0]} ${SRC[s][1]}</span>`;
   R.items = (b) => `<div class="items">${b.rows.map(([k, lv, src, where]) => { const en = E[k]; if (!en) return chip(k); const sl = src === "con" ? "Consumible" : slotOf(k);
     return `<div class="it ${state.own[k] ? "is-own" : ""}"><button type="button" class="it-main" data-k="${k}">${en.i ? `<img src="${ICON(en.i)}" alt="" loading="lazy">` : `<span class="gcard-e">${en.e}</span>`}<span><b>${esc(en.es)}${en.u ? '<sup class="chip-u">*</sup>' : ""}</b><small>${esc(en.en)}</small></span></button>
-      <div class="it-meta"><span class="it-slot">${SLOT_E[sl] || "🧪"} ${esc(sl)}</span><span class="it-lv">Nv ${esc(lv)}</span>${srcTag(src)}</div><div class="it-where">${rich(where)}</div>${src === "con" ? "" : ownBtn(k)}</div>`; }).join("")}</div>`;
+      <div class="it-meta"><span class="it-slot">${SLOT_E[sl] || "🧪"} ${esc(sl)}</span><span class="it-lv">Nv ${esc(lv)}</span>${srcTag(src)}</div><div class="it-where">${rich(where)}</div>${(() => { const lk = locKeyOf(where); return lk ? `<button type="button" class="it-map" data-k="${k}" title="Ver en el mapa">📍 Mapa</button>` : ""; })()}${src === "con" ? "" : ownBtn(k)}</div>`; }).join("")}</div>`;
   const CMP_W = { pve: { agi: 1.7, str: 1, ap: 1, sta: 0.1, crit: 20, hit: 16, dps: 14 }, pvp: { agi: 1.9, str: 1, ap: 1, sta: 1.5, crit: 18, hit: 10, dps: 14 } };
   const CMP_F = [["agi", "Agilidad"], ["str", "Fuerza"], ["ap", "Poder de ataque"], ["sta", "Aguante"], ["crit", "% crítico"], ["hit", "% golpe"], ["min", "Daño mín. (arma)"], ["max", "Daño máx. (arma)"], ["spd", "Velocidad (arma)"]];
   R.compare = () => `<div class="cmp" id="cmp"><div class="cmp-top"><span>Perfil:</span><div class="seg" role="group" aria-label="Perfil">${[["pve", "PvE (mazmorras)"], ["pvp", "PvP"]].map(([v, l], i) => `<button type="button" data-cmp-prof="${v}" class="${i === 0 ? "on" : ""}">${l}</button>`).join("")}</div></div>
@@ -267,29 +267,41 @@
   /* ---------- Mapa de PNJ ---------- */
   function renderMapView() {
     state.view = "map";
-    const byZone = {};
+    const byZone = {}; const spots = {};
     Object.entries(E).filter(([, e]) => e.t === "npc").forEach(([k, n]) => { (byZone[n.loc.z] = byZone[n.loc.z] || []).push(k); });
+    Object.values(gi().info).forEach((r) => { if (!E[r.k] || E[r.k].t !== "item") return; const lk = locKeyOf(r.txt); if (!lk) return; const L = E[lk]; const zk = L.t === "npc" ? L.loc.z : L.loc && L.loc.z; if (!zk || !ZONES[zk]) return;
+      const g = ((spots[zk] = spots[zk] || {})[lk] = spots[zk][lk] || []); if (!g.includes(r.k)) g.push(r.k); byZone[zk] = byZone[zk] || []; });
     const zones = Object.keys(byZone);
     const cur = store.get("mapzone", zones[0]);
     const z = ZONES[byZone[cur] ? cur : zones[0]]; const zk = byZone[cur] ? cur : zones[0];
-    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Atlas</div><h2><span class="ch-e">🧭</span>Mapa de PNJ de la guía</h2><p class="ch-sub">Coordenadas de Wowhead. Pasa el ratón por un pin; pulsa para ver la ficha. Copia el comando <code>/way</code> para TomTom.</p></header>
-      <div class="zone-tabs">${zones.map((k) => `<button type="button" class="zt ${k === zk ? "on" : ""}" data-zone="${k}">${esc(ZONES[k][0])} <small>${byZone[k].length}</small></button>`).join("")}</div>
-      <div class="atlas"><div class="atlas-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${byZone[zk].map((k) => { const n = E[k]; return `<button type="button" class="pin" data-k="${k}" style="left:${n.loc.x}%;top:${n.loc.y}%"><span>${n.e}</span><em>${esc(n.es)}</em></button>`; }).join("")}</div>
-      <ul class="atlas-list">${byZone[zk].map((k) => { const n = E[k]; return `<li><button type="button" class="al" data-k="${k}"><b>${n.e} ${esc(n.es)}</b><small>${esc(n.role || "")}</small></button><code class="way" data-copy="/way ${n.loc.x} ${n.loc.y} ${n.es}" title="Copiar">${n.loc.x}, ${n.loc.y}</code></li>`; }).join("")}</ul></div></article>`;
+    $("#main").innerHTML = `<article class="chapter"><header class="ch-head"><div class="ch-kicker">Atlas</div><h2><span class="ch-e">🧭</span>Mapa de PNJ y equipo</h2><p class="ch-sub">Coordenadas de Wowhead. Los pines rojos son PNJ; los dorados 🎒, mazmorras y lugares donde sale equipo de la guía (entrada aproximada). Pulsa para ver la ficha y copia el <code>/way</code> para TomTom.</p></header>
+      <div class="zone-tabs">${zones.map((k) => `<button type="button" class="zt ${k === zk ? "on" : ""}" data-zone="${k}">${esc(ZONES[k][0])} <small>${byZone[k].length ? byZone[k].length : ""}${spots[k] ? `${byZone[k].length ? " · " : ""}🎒${Object.values(spots[k]).reduce((s, l) => s + l.length, 0)}` : ""}</small></button>`).join("")}</div>
+      <div class="atlas"><div class="atlas-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${byZone[zk].map((k) => { const n = E[k]; return `<button type="button" class="pin" data-k="${k}" style="left:${n.loc.x}%;top:${n.loc.y}%"><span>${n.e}</span><em>${esc(n.es)}</em></button>`; }).join("")}${Object.entries(spots[zk] || {}).filter(([lk]) => E[lk].t !== "npc").map(([lk, items]) => { const L = E[lk]; return `<button type="button" class="pin pin-gear" data-k="${lk}" style="left:${L.loc.x}%;top:${L.loc.y}%"><span>🎒<b>${items.length}</b></span><em>${esc(L.es)}: ${items.length} piezas</em></button>`; }).join("")}</div>
+      <ul class="atlas-list">${byZone[zk].map((k) => { const n = E[k]; return `<li><button type="button" class="al" data-k="${k}"><b>${n.e} ${esc(n.es)}</b><small>${esc(n.role || "")}</small></button><code class="way" data-copy="/way ${n.loc.x} ${n.loc.y} ${n.es}" title="Copiar">${n.loc.x}, ${n.loc.y}</code></li>`; }).join("")}
+        ${Object.entries(spots[zk] || {}).map(([lk, items]) => { const L = E[lk]; const P = L.t === "npc" ? L.loc : L.loc; const mine = items.filter((k) => state.own[k]).length;
+          return `<li class="al-gear"><div><button type="button" class="al" data-k="${lk}"><b>🎒 ${esc(L.es)}</b><small>${items.length} piezas de equipo${mine ? ` · ${mine} ya las tienes` : ""}</small></button><code class="way" data-copy="/way ${P.x} ${P.y} ${L.es}" title="Copiar">${P.x}, ${P.y}</code></div><div class="al-items">${items.map((k) => `<button type="button" class="al-it ${state.own[k] ? "is-own" : ""}" data-k="${k}" title="${esc(E[k].es)}"><img src="${ICON(E[k].i)}" alt="${esc(E[k].es)}" loading="lazy"></button>`).join("")}</div></li>`; }).join("")}</ul></div></article>`;
     renderNav();
   }
+
+  /* ---------- Dónde sale cada objeto ---------- */
+  function locKeyOf(txt) { const ks = [...String(txt || "").matchAll(/\{([a-z0-9_]+)\}/g)].map((m) => m[1]); return ks.find((k) => E[k] && E[k].t === "npc") || ks.find((k) => E[k] && E[k].loc) || null; }
+  function itemInfo(k) { try { return gi().info[k] || null; } catch { return null; } }
+  function itemLocKey(k) { const r = itemInfo(k); return r ? locKeyOf(r.txt) : null; }
 
   /* ---------- Panel de detalle ---------- */
   function openEntity(k) {
     const en = E[k]; if (!en) return;
-    const zoneKey = en.t === "npc" ? en.loc.z : en.z;
+    const info = en.t === "item" ? itemInfo(k) : null; const lk = info ? locKeyOf(info.txt) : null;
+    const L = lk ? E[lk] : en;
+    const zoneKey = L.t === "npc" ? L.loc.z : L.z;
     const z = zoneKey && ZONES[zoneKey];
-    let map = "";
+    let map = info ? `<p class="ent-where">📍 <b>Dónde:</b> ${rich(info.txt)}</p>` : "";
     if (z) {
-      const pins = en.t === "npc" ? [en.loc, en.alt].filter((p) => p && p.z === zoneKey) : [];
-      map = `<div class="ent-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${pins.map((p) => `<i class="ent-pin" style="left:${p.x}%;top:${p.y}%"></i>`).join("")}</div>
-        <div class="ent-loc">🗺️ ${esc(z[0])} <small>(${esc(z[1])})</small>${en.t === "npc" ? ` · <b>${en.loc.x}, ${en.loc.y}</b> <button type="button" class="copy" data-copy="/way ${en.loc.x} ${en.loc.y} ${esc(en.es)}">Copiar /way</button>` : ""}</div>`;
-      if (en.alt) { const az = ZONES[en.alt.z]; map += `<p class="ent-alt">También patrulla por ${esc(az[0])} (${en.alt.x}, ${en.alt.y}).</p>`; }
+      const pins = L.t === "npc" ? [L.loc, L.alt].filter((p) => p && p.z === zoneKey) : L.loc ? [L.loc] : [];
+      const P = pins[0];
+      map += `<div class="ent-map"><img src="${MAP(z[2])}" alt="Mapa de ${esc(z[0])}">${pins.map((p) => `<i class="ent-pin" style="left:${p.x}%;top:${p.y}%"></i>`).join("")}</div>
+        <div class="ent-loc">🗺️ ${lk ? `<b>${esc(L.es)}</b> · ` : ""}${esc(z[0])} <small>(${esc(z[1])})</small>${P ? ` · <b>${P.x}, ${P.y}</b>${L.t !== "npc" ? " <small>(entrada aprox.)</small>" : ""} <button type="button" class="copy" data-copy="/way ${P.x} ${P.y} ${esc(L.es)}">Copiar /way</button>` : ""}</div>`;
+      if (L.alt) { const az = ZONES[L.alt.z]; map += `<p class="ent-alt">También patrulla por ${esc(az[0])} (${L.alt.x}, ${L.alt.y}).</p>`; }
     }
     $("#dlg-body").innerHTML = `<div class="ent-head">${en.i ? `<img src="${ICON(en.i, "large")}" alt="">` : `<span class="ent-big">${en.e}</span>`}<div><div class="ent-type">${en.e} ${TYPE_LABEL[en.t]}${en.role ? " · " + esc(en.role) : ""}</div><h3>${esc(en.es)}</h3><div class="ent-en">EN: <b>${esc(en.en)}</b></div></div></div>
       ${en.u ? `<p class="ent-warn">⚠️ Nombre exclusivo de Forever o sin traducción oficial confirmada.</p>` : ""}
@@ -569,7 +581,7 @@
     $("#dlg-body").innerHTML = `<div class="dsl"><h3>${esc(DOLL_NAME[slot])}</h3>
       ${it ? `<div class="dsl-cur">${it.i ? `<img src="${iconSrc(it)}" alt="">` : ""}<div><b class="q${it.q || 0}">${esc(it.n)}</b><small>${esc(itemStats(it))}${it.rl > 1 ? ` · nivel ${it.rl}` : ""} · ${Math.round(a.curSc)} pts</small>${bad ? `<small class="warn">⚠️ Un pícaro no puede llevar ${it.arm.toLowerCase()}.</small>` : ""}${it.rl > state.level ? `<small class="warn">⚠️ Necesitas nivel ${it.rl} para llevarla.</small>` : ""}
         <div class="dsl-btns">${it.id ? `<a href="https://www.wowhead.com/classic/es/item=${it.id}" target="_blank" rel="noopener">Ver en Wowhead ↗</a>` : ""}<button type="button" class="link-btn" data-unequip="${slot}">Quitar de la ficha</button></div></div></div>` : `<p class="empty">Ranura vacía.</p>`}
-      ${a.best ? `<div class="dsl-next">⬆ <b>Siguiente mejora:</b> ${chip(a.best.it.k)}${a.gain === null ? "" : ` <b>+${a.gain}%</b>`}<div>${rich(a.best.it.row.txt || "")}</div></div>` : it && slot !== 4 && slot !== 19 ? `<div class="dsl-next ok">✓ No hay nada mejor en la guía para el nivel ${state.level}.</div>` : ""}
+      ${a.best ? `<div class="dsl-next">⬆ <b>Siguiente mejora:</b> ${chip(a.best.it.k)}${a.gain === null ? "" : ` <b>+${a.gain}%</b>`}<div>${rich(a.best.it.row.txt || "")}${itemLocKey(a.best.it.k) ? ` <button type="button" class="it-map" data-k="${a.best.it.k}">📍 Ver en el mapa</button>` : ""}</div></div>` : it && slot !== 4 && slot !== 19 ? `<div class="dsl-next ok">✓ No hay nada mejor en la guía para el nivel ${state.level}.</div>` : ""}
       ${a.soon ? `<div class="dsl-next soon">⏳ <b>Pronto (nivel ${a.soon.it.rl}):</b> ${chip(a.soon.it.k)}<div>${rich(a.soon.it.row.txt || "")}</div></div>` : ""}
       <label class="dsl-in">Pega un enlace o el número de Wowhead<span><input id="dsl-id" placeholder="wowhead.com/classic/item=13340 o 13340" autocomplete="off"><button type="button" class="small-btn" data-eqid="${slot}">Poner</button></span></label>
       ${list.length ? `<h4>Piezas de la guía para esta ranura</h4><ul class="dsl-list">${list.map(({ c, sc }) => `<li class="${c.rl > state.level ? "later" : ""} ${it && it.id === c.id ? "on" : ""}"><button type="button" data-eqput="${slot}:${c.id}"><img src="${ICON(c.i)}" alt=""><span><b>${esc(c.n)}</b><small>Nv ${c.rl} · ${Math.round(sc)} pts · ${SRC[c.row.src][0]} ${SRC[c.row.src][1]}</small></span></button></li>`).join("")}</ul>` : ""}

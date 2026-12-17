@@ -442,8 +442,17 @@ const PLACES = {
   av:         ["Valle de Alterac", "Alterac Valley", "av"],
   islands:    ["Islas Lanza Negra", "Darkspear Islands", null],
 };
+// Entrada aproximada (o centro del pueblo) en el mapa de su zona, para poner una chincheta.
+const PLACE_LOC = {
+  deathknell: [31.5, 65.0], brill: [61.7, 52.0], sepulcher: [44.0, 41.0], ambermill: [63.0, 64.0], pyrewood: [46.0, 71.5],
+  sfk: [44.8, 67.8], crossroads: [52.0, 30.0], ratchet: [62.6, 36.6], tarren: [62.0, 20.0], wc: [46.0, 36.6], rfc: [52.0, 49.0],
+  rfk: [42.3, 89.9], rfd: [50.8, 92.8], bfd: [14.1, 14.0], sm: [84.9, 30.6], zf: [38.7, 20.0], ulda: [44.4, 12.2],
+  mara: [29.1, 62.5], st: [69.8, 53.5], brd: [29.4, 38.4], ubrs: [31.2, 36.6], dm: [58.7, 44.6], strat: [27.4, 11.6],
+  scholo: [69.6, 73.3], ony: [52.6, 76.8], ravenholdt: [86.0, 79.0],
+};
 for (const [k, [es, en, z]] of Object.entries(PLACES)) {
-  E["p_" + k] = { t: "zone", es, en, e: "🗺️", z };
+  const L = PLACE_LOC[k];
+  E["p_" + k] = { t: "zone", es, en, e: "🗺️", z, ...(L && z ? { loc: { z, x: L[0], y: L[1] } } : {}) };
 }
 for (const [k, [es, en]] of Object.entries(ZONES)) {
   if (!E["z_" + k]) E["z_" + k] = { t: "zone", es, en, e: "🗺️", z: k };

@@ -1,6 +1,6 @@
 /* Service worker: la guía funciona sin conexión y se puede instalar como app.
    Archivo generado por tools/build_sw.py — no editar a mano. */
-const VERSION = "d1a806594c";
+const VERSION = "43c390f4ce";
 const CACHE = "guia-picaro-" + VERSION;
 const FILES = [
  "./",
